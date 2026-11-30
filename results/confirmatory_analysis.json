@@ -1,0 +1,486 @@
+{
+  "bootstrap": {
+    "interval": "percentile",
+    "replicates": 10000,
+    "seed": 20260925
+  },
+  "by_cohort": {
+    "oops": {
+      "ctcf-gm12878-encsr000dkv": {
+        "baseline_r2": 0.8247593541559874,
+        "delta_r2": 0.007308625684102399,
+        "full_r2": 0.8320679798400898,
+        "n": 40,
+        "partial_r": 0.2042210182907909,
+        "within_cell_r": 0.3198310794180296
+      },
+      "ctcf-k562-encsr000ako": {
+        "baseline_r2": 0.7508676916100854,
+        "delta_r2": 0.022992178279550246,
+        "full_r2": 0.7738598698896356,
+        "n": 40,
+        "partial_r": 0.3037910906776962,
+        "within_cell_r": 0.580513879214766
+      }
+    },
+    "zoops": {
+      "ctcf-gm12878-encsr000dkv": {
+        "baseline_r2": 0.891239959582479,
+        "delta_r2": 0.00187797013694746,
+        "full_r2": 0.8931179297194265,
+        "n": 40,
+        "partial_r": 0.1314043253399274,
+        "within_cell_r": 0.37871083640564096
+      },
+      "ctcf-k562-encsr000ako": {
+        "baseline_r2": 0.8831096813100519,
+        "delta_r2": 0.02413455428517186,
+        "full_r2": 0.9072442355952237,
+        "n": 40,
+        "partial_r": 0.4543916792161374,
+        "within_cell_r": 0.665239519823201
+      }
+    }
+  },
+  "cohorts": [
+    "ctcf-gm12878-encsr000dkv",
+    "ctcf-k562-encsr000ako"
+  ],
+  "direct_transfer": {
+    "oops": {
+      "ctcf-gm12878-encsr000dkv": {
+        "augmented": {
+          "r": 0.9392054577851384,
+          "rmse": 0.06375461885808278
+        },
+        "baseline": {
+          "r": 0.9363221541808516,
+          "rmse": 0.06620585633734373
+        },
+        "delta_rmse": -0.0024512374792609454
+      },
+      "ctcf-k562-encsr000ako": {
+        "augmented": {
+          "r": 0.9457854606077675,
+          "rmse": 0.10655193536977327
+        },
+        "baseline": {
+          "r": 0.9349103366719991,
+          "rmse": 0.11691426043852729
+        },
+        "delta_rmse": -0.010362325068754022
+      }
+    },
+    "zoops": {
+      "ctcf-gm12878-encsr000dkv": {
+        "augmented": {
+          "r": 0.9084878207725338,
+          "rmse": 0.09467782785617103
+        },
+        "baseline": {
+          "r": 0.9121398964447349,
+          "rmse": 0.09996374653423439
+        },
+        "delta_rmse": -0.005285918678063356
+      },
+      "ctcf-k562-encsr000ako": {
+        "augmented": {
+          "r": 0.9745108016893378,
+          "rmse": 0.08151730951269077
+        },
+        "baseline": {
+          "r": 0.9716423049712906,
+          "rmse": 0.09277081375401536
+        },
+        "delta_rmse": -0.011253504241324583
+      }
+    }
+  },
+  "loto_out_of_sample": {
+    "oops": {
+      "baseline_r2": 0.7373331525073925,
+      "baseline_rmse": 0.08149524690722111,
+      "clusters": 20,
+      "delta_r2": -0.004763594479247235,
+      "delta_rmse": 0.0007356581092377024,
+      "folds": [
+        {
+          "delta_rmse": 0.0028894969885865096,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            1
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.0006357291967962753,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            2
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.012755183476255816,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            3
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.005360890423525472,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            4
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.005207333502870705,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            5
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.024936959377780663,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            6
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.010298726386757523,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            7
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.009518731007264386,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            8
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.021954587058099585,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            9
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.009783142194433193,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            10
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.014090301910409948,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            1
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.004181344020283119,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            2
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.007172926709767616,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            3
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.005304685711100265,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            4
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.0017590381580151679,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            5
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.01114722342035862,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            6
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.0074161488391043945,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            7
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.00546981871751373,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            8
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.0110898837765998,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            9
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.0023222322932271583,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            10
+          ],
+          "n": 4
+        }
+      ],
+      "folds_improved": 13,
+      "full_r2": 0.7325695580281453,
+      "full_rmse": 0.08223090501645881,
+      "n": 80
+    },
+    "zoops": {
+      "baseline_r2": 0.850859891589769,
+      "baseline_rmse": 0.07622904547029213,
+      "clusters": 20,
+      "delta_r2": 0.001221584214830096,
+      "delta_rmse": -0.00031283223537686977,
+      "folds": [
+        {
+          "delta_rmse": 0.0011662779899987014,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            1
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.012732950851395378,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            2
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.023146271191824205,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            3
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.003791066526356676,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            4
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.010017088205421756,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            5
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.03622733717049739,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            6
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.017185902388069496,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            7
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.014720078242332471,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            8
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.00872813113539287,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            9
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.006182318429328634,
+          "held_out": [
+            "ctcf-gm12878-encsr000dkv",
+            10
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.014244652560037235,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            1
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.008361650722649258,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            2
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.003267226634567388,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            3
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.008079260099567828,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            4
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.008440955037351087,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            5
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.010288267174572874,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            6
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.01481783537055599,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            7
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": -0.015369023133027966,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            8
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.009899154453290891,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            9
+          ],
+          "n": 4
+        },
+        {
+          "delta_rmse": 0.007617951484575156,
+          "held_out": [
+            "ctcf-k562-encsr000ako",
+            10
+          ],
+          "n": 4
+        }
+      ],
+      "folds_improved": 9,
+      "full_r2": 0.8520814758045991,
+      "full_rmse": 0.07591621323491526,
+      "n": 80
+    }
+  },
+  "pairs": 80,
+  "primary": {
+    "oops": {
+      "baseline_r2": 0.765753877936173,
+      "decision": "not confirmed",
+      "delta_r2": 0.008000541632533387,
+      "full_r2": 0.7737544195687064,
+      "hypothesis": "H1",
+      "n": 80,
+      "partial_ci95": [
+        -0.0538350287895662,
+        0.4427741043744556
+      ],
+      "partial_r": 0.18480915861117372,
+      "within_cell_r": 0.44606349614473784
+    },
+    "zoops": {
+      "baseline_r2": 0.8774105870125031,
+      "decision": "confirmed",
+      "delta_r2": 0.011383755499790094,
+      "full_r2": 0.8887943425122932,
+      "hypothesis": "H2",
+      "n": 80,
+      "partial_ci95": [
+        0.009312947081747317,
+        0.5490701796299043
+      ],
+      "partial_r": 0.30473076152538736,
+      "within_cell_r": 0.5206326232871287
+    }
+  },
+  "protocol": {
+    "file": "docs/CONFIRMATORY_PROTOCOL.md",
+    "fixed": "2026-11-21",
+    "sha256": "5a696a712577b88f73a2be342e284e89111fb23081c561af8fe6668656a18ea0"
+  },
+  "schema_version": 1,
+  "status": "confirmatory (protocol fixed 2026-11-21)",
+  "trajectories": 20
+}

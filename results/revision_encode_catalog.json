@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "status": "bookkeeping (portal state at query time)",
+  "query_url": "https://www.encodeproject.org/search/?type=Experiment&assay_title=TF+ChIP-seq&status=released&replicates.library.biosample.donor.organism.scientific_name=Homo+sapiens&assembly=GRCh38&limit=0&format=json",
+  "queried_utc": "2026-11-29T14:58:53Z",
+  "experiments": 3491,
+  "distinct_targets": 1150
+}

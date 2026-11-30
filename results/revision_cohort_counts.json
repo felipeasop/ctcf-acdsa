@@ -1,0 +1,117 @@
+{
+  "cohorts": {
+    "a549-encsr035oxa": {
+      "biosample": "A549, dexamethasone 0 h",
+      "experiment": "ENCSR035OXA",
+      "factor": "CTCF",
+      "md5": "28df1622fd35c6caacfe9351815c7c9e",
+      "peak_file": "ENCFF624ZSR",
+      "role": "published",
+      "test": 8865,
+      "train": 35397
+    },
+    "calu3-development": {
+      "biosample": "Calu3",
+      "experiment": "ENCSR921ERP",
+      "factor": "CTCF",
+      "md5": "26b2276e96393bc27795c7e9cffcdc42",
+      "peak_file": "ENCFF511NNV",
+      "role": "published",
+      "test": 6889,
+      "train": 27514
+    },
+    "cebpb-a549-encsr000bub": {
+      "biosample": "A549",
+      "experiment": "ENCSR000BUB",
+      "factor": "CEBPB",
+      "md5": "da77a354e02f35cbf5b62b5b38a64564",
+      "peak_file": "ENCFF894YJQ",
+      "role": "extension",
+      "test": 6286,
+      "train": 25193
+    },
+    "ctcf-gm12878-encsr000dkv": {
+      "biosample": "GM12878",
+      "experiment": "ENCSR000DKV",
+      "factor": "CTCF",
+      "md5": "a63064a7119b92f71eaef6bf7d3761fb",
+      "peak_file": "ENCFF827JRI",
+      "role": "confirmatory",
+      "test": 10204,
+      "train": 40812
+    },
+    "ctcf-k562-encsr000ako": {
+      "biosample": "K562",
+      "experiment": "ENCSR000AKO",
+      "factor": "CTCF",
+      "md5": "7828af6ccfcb579226ce54757b98f05b",
+      "peak_file": "ENCFF519CXF",
+      "role": "confirmatory",
+      "test": 9906,
+      "train": 39639
+    },
+    "ets1-a549-encsr000bpu": {
+      "biosample": "A549, ethanol 0.02% 1 h",
+      "experiment": "ENCSR000BPU",
+      "factor": "ETS1",
+      "md5": "218a556fe2ef580fd10bc03726ab429f",
+      "peak_file": "ENCFF896WFR",
+      "role": "extension",
+      "test": 1975,
+      "train": 7898
+    },
+    "gabpa-a549-encsr000bpy": {
+      "biosample": "A549, ethanol 0.02% 1 h; GABPA",
+      "experiment": "ENCSR000BPY",
+      "factor": "GABPA",
+      "md5": "958f89877700b0d9215a3c961d07a91c",
+      "peak_file": "ENCFF520GJC",
+      "role": "published",
+      "test": 3452,
+      "train": 13823
+    },
+    "mcf7-encsr000ahd": {
+      "biosample": "MCF-7",
+      "experiment": "ENCSR000AHD",
+      "factor": "CTCF",
+      "md5": "df8e06eabcef14bb91558c96f28066d6",
+      "peak_file": "ENCFF942TCG",
+      "role": "published",
+      "test": 11197,
+      "train": 44776
+    },
+    "nr3c1-a549-encsr919oxr": {
+      "biosample": "A549, dexamethasone 100 nM 1 h",
+      "experiment": "ENCSR919OXR",
+      "factor": "NR3C1",
+      "md5": "beb23fc3a14d6e94ab3ff3371dbccc78",
+      "peak_file": "ENCFF395FIP",
+      "role": "extension",
+      "test": 3630,
+      "train": 14508
+    },
+    "rest-a549-encsr000bqp": {
+      "biosample": "A549, ethanol 0.02% 1 h",
+      "experiment": "ENCSR000BQP",
+      "factor": "REST",
+      "md5": "bb704226429809f98a724c8b959895be",
+      "peak_file": "ENCFF107EWI",
+      "role": "extension",
+      "test": 3872,
+      "train": 15396
+    },
+    "usf1-a549-encsr000bpv": {
+      "biosample": "A549, ethanol 0.02% 1 h",
+      "experiment": "ENCSR000BPV",
+      "factor": "USF1",
+      "md5": "c29ce3ad895996316532ef84e0029fbd",
+      "peak_file": "ENCFF936OSA",
+      "role": "extension",
+      "test": 2238,
+      "train": 8954
+    }
+  },
+  "published_table_check": "ok",
+  "schema_version": 1,
+  "status": "bookkeeping (no statistics)"
+}

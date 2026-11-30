@@ -1,0 +1,1188 @@
+{
+  "analyses": {
+    "broad_a549-encsr035oxa": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07258561914412687,
+          "oops_reference": 0,
+          "streme_ap": 0.07435049712642391,
+          "streme_reference": 0,
+          "zoops_ap": 0.07561592916108427,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07309347917460451,
+          "oops_reference": 0,
+          "streme_ap": 0.07424704677534003,
+          "streme_reference": 0,
+          "zoops_ap": 0.07482863604264886,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.7236202290385795,
+          "oops_reference": 10,
+          "streme_ap": 0.59159895671466,
+          "streme_reference": 8,
+          "zoops_ap": 0.7341516430487387,
+          "zoops_reference": 10
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.0737923802788706,
+          "oops_reference": 0,
+          "streme_ap": 0.07473048113258333,
+          "streme_reference": 0,
+          "zoops_ap": 0.0750370345901642,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.13009820392217003,
+          "oops_reference": 1,
+          "streme_ap": 0.07623161161306807,
+          "streme_reference": 0,
+          "zoops_ap": 0.07554358979794543,
+          "zoops_reference": 0
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6899830917609485,
+          "oops_reference": 10,
+          "streme_ap": 0.07457072159805742,
+          "streme_reference": 0,
+          "zoops_ap": 0.7262285149771808,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.16246386794806172,
+            -0.10446331113595098
+          ],
+          "mean_ap_difference": -0.13290728139319458,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.1628312503287534,
+            -0.11170901323698058
+          ],
+          "mean_ap_difference": -0.13261267210960495,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_calu3-development": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07052012590924037,
+          "oops_reference": 0,
+          "streme_ap": 0.0736388595373187,
+          "streme_reference": 0,
+          "zoops_ap": 0.07355129004301968,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07089705648087911,
+          "oops_reference": 0,
+          "streme_ap": 0.07396498045301432,
+          "streme_reference": 0,
+          "zoops_ap": 0.07377613529980145,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6988065693426156,
+          "oops_reference": 10,
+          "streme_ap": 0.6975398117844589,
+          "streme_reference": 10,
+          "zoops_ap": 0.7104758097473651,
+          "zoops_reference": 10
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07127259263755718,
+          "oops_reference": 0,
+          "streme_ap": 0.07339974708042918,
+          "streme_reference": 0,
+          "zoops_ap": 0.07343713204214347,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07239756398792901,
+          "oops_reference": 0,
+          "streme_ap": 0.07337636546486032,
+          "streme_reference": 0,
+          "zoops_ap": 0.07399913794107742,
+          "zoops_reference": 0
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6674367751336135,
+          "oops_reference": 10,
+          "streme_ap": 0.07344371348231381,
+          "streme_reference": 0,
+          "zoops_ap": 0.7042855560874721,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.09900244092547743,
+            -0.0964182584238633
+          ],
+          "mean_ap_difference": -0.09766120094823993,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.10816265414509035,
+            -0.10652443409517748
+          ],
+          "mean_ap_difference": -0.10736026389308066,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_cebpb-a549-encsr000bub": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.08686194878654603,
+          "oops_reference": 0,
+          "streme_ap": 0.0870438129666303,
+          "streme_reference": 0,
+          "zoops_ap": 0.08911203452680225,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.08723290907434979,
+          "oops_reference": 0,
+          "streme_ap": 0.0881553911848718,
+          "streme_reference": 0,
+          "zoops_ap": 0.08940719532378377,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.5586952237852276,
+          "oops_reference": 10,
+          "streme_ap": 0.5373783835402998,
+          "streme_reference": 10,
+          "zoops_ap": 0.5694570360861284,
+          "zoops_reference": 10
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.08808318313813043,
+          "oops_reference": 0,
+          "streme_ap": 0.08869024923530658,
+          "streme_reference": 0,
+          "zoops_ap": 0.08911488393089403,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.09042147805185316,
+          "oops_reference": 0,
+          "streme_ap": 0.21648577431738003,
+          "streme_reference": 3,
+          "zoops_ap": 0.0912688421726155,
+          "zoops_reference": 0
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.14151327868415317,
+          "oops_reference": 0,
+          "streme_ap": 0.5241716261653973,
+          "streme_reference": 10,
+          "zoops_ap": 0.0932229953097368,
+          "zoops_reference": 0
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            0.06249742066004294,
+            0.1032712932090833
+          ],
+          "mean_ap_difference": 0.08151953598160425,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            0.06617527590091893,
+            0.10968946802054745
+          ],
+          "mean_ap_difference": 0.08672370834332085,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_ets1-a549-encsr000bpu": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07156002211836264,
+          "oops_reference": 0,
+          "streme_ap": 0.07530966306141534,
+          "streme_reference": 1,
+          "zoops_ap": 0.07455154479890505,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07740133608563102,
+          "oops_reference": 0,
+          "streme_ap": 0.07547344417679941,
+          "streme_reference": 3,
+          "zoops_ap": 0.07409889128553004,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.240753916601691,
+          "oops_reference": 0,
+          "streme_ap": 0.198889022750193,
+          "streme_reference": 1,
+          "zoops_ap": 0.16513171095580081,
+          "zoops_reference": 0
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.09575254040187378,
+          "oops_reference": 0,
+          "streme_ap": 0.0765453506256484,
+          "streme_reference": 1,
+          "zoops_ap": 0.07344661016982611,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.15480317678933214,
+          "oops_reference": 0,
+          "streme_ap": 0.0785872046269517,
+          "streme_reference": 0,
+          "zoops_ap": 0.07370136575471088,
+          "zoops_reference": 0
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.2053032708602697,
+          "oops_reference": 0,
+          "streme_ap": 0.17370261996089326,
+          "streme_reference": 3,
+          "zoops_ap": 0.08356085958701395,
+          "zoops_reference": 0
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.038025913044658036,
+            -0.016499829009659323
+          ],
+          "mean_ap_difference": -0.0278444929425432,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            0.014104586652561188,
+            0.03291372023829074
+          ],
+          "mean_ap_difference": 0.022336053775019047,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_gabpa-a549-encsr000bpy": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.0770716394111201,
+          "oops_reference": 1,
+          "streme_ap": 0.07256263370940898,
+          "streme_reference": 0,
+          "zoops_ap": 0.07084449906536608,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07936967342171748,
+          "oops_reference": 1,
+          "streme_ap": 0.07200379528200487,
+          "streme_reference": 0,
+          "zoops_ap": 0.07106613107450166,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.30632024920110557,
+          "oops_reference": 9,
+          "streme_ap": 0.30786374204224376,
+          "streme_reference": 7,
+          "zoops_ap": 0.10988033919346889,
+          "zoops_reference": 1
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.08404804808583323,
+          "oops_reference": 1,
+          "streme_ap": 0.07196549039968822,
+          "streme_reference": 0,
+          "zoops_ap": 0.07097276281749332,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.10941320034216895,
+          "oops_reference": 0,
+          "streme_ap": 0.07269278519474402,
+          "streme_reference": 0,
+          "zoops_ap": 0.07139249864807387,
+          "zoops_reference": 0
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.17570378849258722,
+          "oops_reference": 2,
+          "streme_ap": 0.2890908631309874,
+          "streme_reference": 7,
+          "zoops_ap": 0.0717191652447601,
+          "zoops_reference": 0
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.001274978479841622,
+            0.017560375748540018
+          ],
+          "mean_ap_difference": 0.009042118467424125,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            0.05685948435452105,
+            0.08001540902169847
+          ],
+          "mean_ap_difference": 0.07005065228590222,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_mcf7-encsr000ahd": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07059111500744415,
+          "oops_reference": 0,
+          "streme_ap": 0.07306272000969197,
+          "streme_reference": 0,
+          "zoops_ap": 0.07318543985555025,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07121215352481554,
+          "oops_reference": 0,
+          "streme_ap": 0.07180917219860035,
+          "streme_reference": 0,
+          "zoops_ap": 0.07327893990657472,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.7585672372292697,
+          "oops_reference": 10,
+          "streme_ap": 0.6820641422178079,
+          "streme_reference": 9,
+          "zoops_ap": 0.7615575630860516,
+          "zoops_reference": 10
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07189870006704238,
+          "oops_reference": 0,
+          "streme_ap": 0.07193433459556968,
+          "streme_reference": 0,
+          "zoops_ap": 0.07289334155257349,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.11747205002484193,
+          "oops_reference": 1,
+          "streme_ap": 0.07342403585091442,
+          "streme_reference": 0,
+          "zoops_ap": 0.12970673826176402,
+          "zoops_reference": 1
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.7134420004077651,
+          "oops_reference": 10,
+          "streme_ap": 0.07275676600782374,
+          "streme_reference": 0,
+          "zoops_ap": 0.7536885085985064,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.14983215520310433,
+            -0.10873147682313444
+          ],
+          "mean_ap_difference": -0.1263553475634618,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.16579834902919063,
+            -0.11574113842651777
+          ],
+          "mean_ap_difference": -0.13654322673010214,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_nr3c1-a549-encsr919oxr": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07236597622562005,
+          "oops_reference": 0,
+          "streme_ap": 0.07527430286083878,
+          "streme_reference": 0,
+          "zoops_ap": 0.07541681334178554,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07266984579174103,
+          "oops_reference": 0,
+          "streme_ap": 0.07469288968895342,
+          "streme_reference": 0,
+          "zoops_ap": 0.07519590180035286,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.35028668745960134,
+          "oops_reference": 10,
+          "streme_ap": 0.1580853200061806,
+          "streme_reference": 3,
+          "zoops_ap": 0.37134740806279554,
+          "zoops_reference": 10
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07323123826292458,
+          "oops_reference": 0,
+          "streme_ap": 0.07555850703321558,
+          "streme_reference": 0,
+          "zoops_ap": 0.07555707368648636,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07565586642766586,
+          "oops_reference": 0,
+          "streme_ap": 0.07606555462606897,
+          "streme_reference": 0,
+          "zoops_ap": 0.07640171719706569,
+          "zoops_reference": 0
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.1453463789264335,
+          "oops_reference": 4,
+          "streme_ap": 0.07625566847918364,
+          "streme_reference": 0,
+          "zoops_ap": 0.07663996607913011,
+          "zoops_reference": 0
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.053427795085553204,
+            -0.0306789965925724
+          ],
+          "mean_ap_difference": -0.042270625066590885,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.04882802885945788,
+            -0.02196007783312537
+          ],
+          "mean_ap_difference": -0.03577110624552917,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_rest-a549-encsr000bqp": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07655604523003665,
+          "oops_reference": 0,
+          "streme_ap": 0.07568792124971338,
+          "streme_reference": 2,
+          "zoops_ap": 0.0749241548974511,
+          "zoops_reference": 3
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07776340219805397,
+          "oops_reference": 0,
+          "streme_ap": 0.0752256909821681,
+          "streme_reference": 0,
+          "zoops_ap": 0.07463718714938124,
+          "zoops_reference": 3
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.2113540857437966,
+          "oops_reference": 4,
+          "streme_ap": 0.2612204680480586,
+          "streme_reference": 10,
+          "zoops_ap": 0.18563984067606693,
+          "zoops_reference": 6
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.0794796060758055,
+          "oops_reference": 0,
+          "streme_ap": 0.07573873118434524,
+          "streme_reference": 1,
+          "zoops_ap": 0.07451611421074229,
+          "zoops_reference": 3
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.08304072242101303,
+          "oops_reference": 0,
+          "streme_ap": 0.07611490287505011,
+          "streme_reference": 1,
+          "zoops_ap": 0.07427828430765268,
+          "zoops_reference": 3
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.08993493753481543,
+          "oops_reference": 0,
+          "streme_ap": 0.07727121106195652,
+          "streme_reference": 1,
+          "zoops_ap": 0.07188745290652326,
+          "zoops_reference": 1
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.002853892241903482,
+            0.010243482049064377
+          ],
+          "mean_ap_difference": 0.0038550210329617828,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            0.003956843665978917,
+            0.024779550286345958
+          ],
+          "mean_ap_difference": 0.014229315208912399,
+          "trajectories": 10
+        }
+      }
+    },
+    "broad_usf1-a549-encsr000bpv": {
+      "by_level": {
+        "0": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07410203156528687,
+          "oops_reference": 0,
+          "streme_ap": 0.07046431835690575,
+          "streme_reference": 0,
+          "zoops_ap": 0.07207472719865723,
+          "zoops_reference": 0
+        },
+        "10": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07470957058991494,
+          "oops_reference": 0,
+          "streme_ap": 0.07189597664206623,
+          "streme_reference": 0,
+          "zoops_ap": 0.07207977272807486,
+          "zoops_reference": 0
+        },
+        "100": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.4412190470940261,
+          "oops_reference": 10,
+          "streme_ap": 0.45010477445401775,
+          "streme_reference": 10,
+          "zoops_ap": 0.4581767982859765,
+          "zoops_reference": 10
+        },
+        "25": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.07823903441960894,
+          "oops_reference": 0,
+          "streme_ap": 0.07132210092021615,
+          "streme_reference": 0,
+          "zoops_ap": 0.07120707934465358,
+          "zoops_reference": 0
+        },
+        "50": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.09073390357277869,
+          "oops_reference": 0,
+          "streme_ap": 0.33991010004443395,
+          "streme_reference": 8,
+          "zoops_ap": 0.06902686003130779,
+          "zoops_reference": 0
+        },
+        "75": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.26172924701393896,
+          "oops_reference": 4,
+          "streme_ap": 0.4465374057988377,
+          "streme_reference": 10,
+          "zoops_ap": 0.4543655840218486,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            0.05026637925353337,
+            0.09163976277585492
+          ],
+          "mean_ap_difference": 0.07158364032682053,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            0.024228622927311153,
+            0.05683424402123916
+          ],
+          "mean_ap_difference": 0.04221730910099316,
+          "trajectories": 10
+        }
+      }
+    },
+    "confirmatory_ctcf-gm12878-encsr000dkv": {
+      "by_level": {
+        "55": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.4100001195968354,
+          "oops_reference": 7,
+          "streme_ap": 0.0733760762274417,
+          "streme_reference": 0,
+          "zoops_ap": 0.43234623897258145,
+          "zoops_reference": 6
+        },
+        "60": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.5618385450825226,
+          "oops_reference": 9,
+          "streme_ap": 0.07484486555827931,
+          "streme_reference": 0,
+          "zoops_ap": 0.6721912456154561,
+          "zoops_reference": 9
+        },
+        "65": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6497328691199452,
+          "oops_reference": 10,
+          "streme_ap": 0.07533376344570078,
+          "streme_reference": 0,
+          "zoops_ap": 0.7378761840445321,
+          "zoops_reference": 10
+        },
+        "70": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6995079755639496,
+          "oops_reference": 10,
+          "streme_ap": 0.0745079006633023,
+          "streme_reference": 0,
+          "zoops_ap": 0.7412254798383346,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.556978143369271,
+            -0.44733225086436396
+          ],
+          "mean_ap_difference": -0.5057542258671323,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.6345690913941444,
+            -0.49717720670592863
+          ],
+          "mean_ap_difference": -0.5713941356440451,
+          "trajectories": 10
+        }
+      }
+    },
+    "confirmatory_ctcf-k562-encsr000ako": {
+      "by_level": {
+        "55": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.075199663769578,
+          "oops_reference": 0,
+          "streme_ap": 0.07307199203551448,
+          "streme_reference": 0,
+          "zoops_ap": 0.1341527879394486,
+          "zoops_reference": 1
+        },
+        "60": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.1311105718573951,
+          "oops_reference": 2,
+          "streme_ap": 0.07370575370272164,
+          "streme_reference": 0,
+          "zoops_ap": 0.13445690784289577,
+          "zoops_reference": 1
+        },
+        "65": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.3595010012703718,
+          "oops_reference": 6,
+          "streme_ap": 0.07256520617566628,
+          "streme_reference": 0,
+          "zoops_ap": 0.5050586963213323,
+          "zoops_reference": 8
+        },
+        "70": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.5597037851786706,
+          "oops_reference": 10,
+          "streme_ap": 0.07324839848446311,
+          "streme_reference": 0,
+          "zoops_ap": 0.6657661643298336,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.26133514806442115,
+            -0.15468803294105465
+          ],
+          "mean_ap_difference": -0.20823091791941248,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.3706573715290923,
+            -0.22326574737656008
+          ],
+          "mean_ap_difference": -0.28671080150878614,
+          "trajectories": 10
+        }
+      }
+    },
+    "fine_a549-encsr035oxa": {
+      "by_level": {
+        "55": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.43560141649416445,
+          "oops_reference": 7,
+          "streme_ap": 0.07554734757166189,
+          "streme_reference": 0,
+          "zoops_ap": 0.516144033253351,
+          "zoops_reference": 7
+        },
+        "60": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.649140047057829,
+          "oops_reference": 10,
+          "streme_ap": 0.0755092267676293,
+          "streme_reference": 0,
+          "zoops_ap": 0.7210852012105816,
+          "zoops_reference": 10
+        },
+        "65": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6629008487244509,
+          "oops_reference": 10,
+          "streme_ap": 0.07631330629836278,
+          "streme_reference": 0,
+          "zoops_ap": 0.7214952872858559,
+          "zoops_reference": 10
+        },
+        "70": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6779192265981274,
+          "oops_reference": 10,
+          "streme_ap": 0.07602913231031398,
+          "streme_reference": 0,
+          "zoops_ap": 0.7255510871958084,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.5706622007525124,
+            -0.48506586534262824
+          ],
+          "mean_ap_difference": -0.5305406314816509,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.6407742015071325,
+            -0.5444880686878075
+          ],
+          "mean_ap_difference": -0.5952191489994072,
+          "trajectories": 10
+        }
+      }
+    },
+    "fine_calu3-development": {
+      "by_level": {
+        "55": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.23850245961385313,
+          "oops_reference": 4,
+          "streme_ap": 0.07290417042337237,
+          "streme_reference": 0,
+          "zoops_ap": 0.25567870560999695,
+          "zoops_reference": 3
+        },
+        "60": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.42732382688797454,
+          "oops_reference": 7,
+          "streme_ap": 0.07416990147258662,
+          "streme_reference": 0,
+          "zoops_ap": 0.6370768574757579,
+          "zoops_reference": 9
+        },
+        "65": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6269531622554381,
+          "oops_reference": 10,
+          "streme_ap": 0.07437250897467522,
+          "streme_reference": 0,
+          "zoops_ap": 0.7000763547289967,
+          "zoops_reference": 10
+        },
+        "70": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6437876637301914,
+          "oops_reference": 10,
+          "streme_ap": 0.07445687510452498,
+          "streme_reference": 0,
+          "zoops_ap": 0.7042360110228976,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.47950916631203133,
+            -0.34363463706189573
+          ],
+          "mean_ap_difference": -0.4101659141280744,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.5597346139858077,
+            -0.4388592102507574
+          ],
+          "mean_ap_difference": -0.5002911182156226,
+          "trajectories": 10
+        }
+      }
+    },
+    "fine_cebpb-a549-encsr000bub": {
+      "by_level": {
+        "80": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.20382254084561788,
+          "oops_reference": 1,
+          "streme_ap": 0.5258631273947554,
+          "streme_reference": 10,
+          "zoops_ap": 0.4153738990727195,
+          "zoops_reference": 7
+        },
+        "85": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.24494080789613762,
+          "oops_reference": 2,
+          "streme_ap": 0.5252601195712552,
+          "streme_reference": 10,
+          "zoops_ap": 0.45871365508453044,
+          "zoops_reference": 8
+        },
+        "90": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.38035228998047044,
+          "oops_reference": 5,
+          "streme_ap": 0.5287129417024834,
+          "streme_reference": 10,
+          "zoops_ap": 0.5481929356815528,
+          "zoops_reference": 10
+        },
+        "95": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.5453274265526887,
+          "oops_reference": 10,
+          "streme_ap": 0.5352218348658992,
+          "streme_reference": 10,
+          "zoops_ap": 0.5624575670200089,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            0.12287468780522384,
+            0.23879800683552932
+          ],
+          "mean_ap_difference": 0.1851537395648696,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.01752027679780844,
+            0.09097913355454867
+          ],
+          "mean_ap_difference": 0.03257999166889536,
+          "trajectories": 10
+        }
+      }
+    },
+    "fine_mcf7-encsr000ahd": {
+      "by_level": {
+        "55": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.3823800210762568,
+          "oops_reference": 6,
+          "streme_ap": 0.07342879113527614,
+          "streme_reference": 0,
+          "zoops_ap": 0.4311888476105724,
+          "zoops_reference": 6
+        },
+        "60": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6036852089709918,
+          "oops_reference": 10,
+          "streme_ap": 0.07370034341612157,
+          "streme_reference": 0,
+          "zoops_ap": 0.7114717324499383,
+          "zoops_reference": 10
+        },
+        "65": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6562196473726775,
+          "oops_reference": 10,
+          "streme_ap": 0.0724461108982809,
+          "streme_reference": 0,
+          "zoops_ap": 0.746315202033345,
+          "zoops_reference": 10
+        },
+        "70": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.6985477692278843,
+          "oops_reference": 10,
+          "streme_ap": 0.07265095095297448,
+          "streme_reference": 0,
+          "zoops_ap": 0.752767241277658,
+          "zoops_reference": 10
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            -0.5664495056870081,
+            -0.4535045706403366
+          ],
+          "mean_ap_difference": -0.5121516125612893,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            -0.6402027900355858,
+            -0.531521111978573
+          ],
+          "mean_ap_difference": -0.5873792067422151,
+          "trajectories": 10
+        }
+      }
+    },
+    "fine_usf1-a549-encsr000bpv": {
+      "by_level": {
+        "55": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.09758968510794598,
+          "oops_reference": 0,
+          "streme_ap": 0.4206021831867758,
+          "streme_reference": 10,
+          "zoops_ap": 0.14378215551316315,
+          "zoops_reference": 2
+        },
+        "60": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.10603805605886274,
+          "oops_reference": 0,
+          "streme_ap": 0.43166191932736664,
+          "streme_reference": 10,
+          "zoops_ap": 0.18032593486472476,
+          "zoops_reference": 3
+        },
+        "65": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.15830176825890238,
+          "oops_reference": 2,
+          "streme_ap": 0.436972594972146,
+          "streme_reference": 10,
+          "zoops_ap": 0.2940693694814438,
+          "zoops_reference": 6
+        },
+        "70": {
+          "n": 10,
+          "no_motif": 0,
+          "oops_ap": 0.22995842687028153,
+          "oops_reference": 4,
+          "streme_ap": 0.43723391794371613,
+          "streme_reference": 10,
+          "zoops_ap": 0.40512448079276087,
+          "zoops_reference": 9
+        }
+      },
+      "streme_minus_meme": {
+        "oops": {
+          "ci95": [
+            0.2556241005045972,
+            0.30847500239379705
+          ],
+          "mean_ap_difference": 0.2836456697835029,
+          "trajectories": 10
+        },
+        "zoops": {
+          "ci95": [
+            0.10166737231716516,
+            0.24764333392849056
+          ],
+          "mean_ap_difference": 0.175792168694478,
+          "trajectories": 10
+        }
+      }
+    }
+  },
+  "bootstrap": {
+    "replicates": 10000,
+    "seed": 20261123
+  },
+  "counts": {
+    "complete": 820,
+    "failed": 0,
+    "no_motif": 0
+  },
+  "method": "STREME 5.5.9",
+  "schema_version": 1,
+  "status": "exploratory (extension protocol)"
+}

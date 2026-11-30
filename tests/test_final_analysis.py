@@ -42,8 +42,7 @@ class FinalAnalysisTests(unittest.TestCase):
 
     def test_conditional_statistic_matches_one_common_slope_fwl_model(self):
         rows = []
-        # Four observations per cell make separate per-cell regressions possible
-        # The production estimand deliberately uses common control slopes
+        # Four observations per cell would allow per-cell slopes; the model uses common slopes.
         for signal, shift in ((55.0, 10.0), (60.0, -7.0), (65.0, 3.0)):
             for sample, control in enumerate((-1.5, -0.5, 0.5, 1.5), start=1):
                 disagreement = 0.4 * control + (sample % 2) * 0.3 + shift

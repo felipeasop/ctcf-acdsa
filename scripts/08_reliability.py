@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Measure OOPS/ZOOPS disagreement; fit on development or apply frozen diagnostics.
+"""OOPS/ZOOPS disagreement diagnostic: fit on the development cohort, apply to the others.
 
-Reads completed evaluation outputs. Never runs MEME or changes source results.
-The outcome is weak reference recovery, not demonstrated biological invalidity.
+Reads completed evaluations only. The outcome is weak recovery of the reference motif.
 """
 import argparse
 import json
@@ -28,20 +27,16 @@ MODELS = {"internal": BASELINE[:2], "baseline": BASELINE,
 
 
 def motif_distance(left, right, fraction):
-    """Minimum penalized mean column JSD (base 2), considering both strands.
+    """Minimum mean column JSD (base 2) over offsets and both strands.
 
-    Require at least fraction of each PWM to overlap. Every unmatched column
-    contributes the maximum divergence (1); divide by the alignment union.
-    Uniform columns are handled without correlations or numerical pseudocounts.
+    The overlap must cover `fraction` of each PWM; unmatched columns count as 1
+    and the sum is divided by the length of the alignment union.
     """
     a = np.asarray(left, dtype=float)
-    # Normalize small rounding differences in exported rows.
-    # Each row is a distribution over A,C,G,T, not a consensus letter.
+    # Renormalize rows (rounding in the exported PWMs).
     a = a / a.sum(axis=1, keepdims=True)
     minimum = math.ceil(fraction * max(len(left), len(right)))
-    # With width 19 and fraction 0.8, require at least 16 shared positions.
-    # Penalizing unaligned positions is an operational choice, not a universal
-    # measure of biological distance. Uniform versus uniform therefore gives zero.
+    # Width 19 and fraction 0.8 -> at least 16 shared positions.
     best = (float("inf"), 0, "+", 0)
     for strand, matrix in (("+", right), ("-", reverse_complement_matrix(right))):
         b = np.asarray(matrix, dtype=float)
@@ -50,8 +45,7 @@ def motif_distance(left, right, fraction):
             start, end = max(0, offset), min(len(a), offset + len(b))
             x, y = a[start:end], b[start - offset:end - offset]
             middle = (x + y) / 2
-            # JSD(P,Q) = [KL(P||M)+KL(Q||M)]/2, M=(P+Q)/2.
-            # Sum only positive terms; by convention, 0*log(0)=0.
+            # JSD(P,Q) = [KL(P||M)+KL(Q||M)]/2 with M=(P+Q)/2 and 0*log(0)=0.
             divergence = 0.0
             for value in (x, y):
                 positive = value > 0
@@ -67,11 +61,7 @@ def motif_distance(left, right, fraction):
 
 
 def reference_result(result, settings):
-    # Operational label: p<=0.05 and the target-specific minimum overlap.
-    # This p-value is not the probability that the motif is wrong and is not a
-    # global FDR across all runs. The name 'full' does not guarantee every module:
-    # the preserved file has 17 positions. No match does not prove absence of CTCF.
-    # Other references require a documented protocol.
+    # Match: TOMTOM p <= 0.05 with the target's minimum overlap. CTCF_full.meme has 17 positions.
     matches = [m for m in result["tomtom"] if m["Target_ID"] == settings["reference_id"]
                and int(m["Overlap"]) >= settings["reference_minimum_overlap"]]
     if not matches:
@@ -85,9 +75,8 @@ def reference_result(result, settings):
 
 def paired_records(evaluation, design):
     """Require the complete planned grid and matched discovery/evaluation inputs."""
-    # Require the complete grid so favorable runs cannot be selected selectively.
-    # Use individual JSON files, including empty match lists, rather than only
-    # the aggregate TOMTOM table, which may omit motifs without a match.
+    # The whole grid must be present. Per-run JSON files are read because the
+    # aggregate TOMTOM table omits motifs without a match.
     metadata = json.loads((evaluation / "evaluation.json").read_text())
     if (metadata["order"], metadata["pseudocount"]) != (2, 0.5):
         raise ValueError("the protocol requires scoring order 2 and pseudocount 0.5")
@@ -111,7 +100,7 @@ def paired_records(evaluation, design):
         if result["protocol"] != metadata["protocol"] or result["run_id"] != row["run_id"]:
             raise ValueError("inconsistent evaluation records")
         if int(result["order_repeat"]) != 0 or int(result["meme_repeat"]) != 0:
-            raise ValueError("optimizer/order audits are not primary observations")
+            raise ValueError("order and seed repeats are not primary runs")
         key = (int(result["sample"]), float(result["signal_percent"]),
                int(result["input_repeat"]), result["model"])
         if key in cells:
@@ -156,8 +145,7 @@ def paired_records(evaluation, design):
                             f"{model}_neg_log10_evalue": motif.neg_log10_evalue,
                             f"{model}_resampling": motif_distance(motif.matrix, companion[model][1].matrix, fraction)[0]})
             row.update(weak_reference=int(row["oops_weak_reference"] or row["zoops_weak_reference"]),
-                       # Pair event: at least one member fails to recover the
-                       # reference. This does not identify which member is correct.
+                       # Event: at least one of the two motifs misses the reference.
                        weakest_log_confidence=math.log1p(max(0, min(row["oops_neg_log10_evalue"], row["zoops_neg_log10_evalue"]))),
                        zoops_site_fraction=anchor["zoops"][0]["site_fraction"],
                        resampling_instability=max(row["oops_resampling"], row["zoops_resampling"]),
@@ -166,16 +154,14 @@ def paired_records(evaluation, design):
     reference = reference_path.read_text()
     reference_ids = {line.split()[1] for line in reference.splitlines() if line.startswith("MOTIF ")}
     if reference_ids != {target_settings["reference_id"]}:
-        raise ValueError("use only the declared target reference; a different database changes the protocol")
+        raise ValueError("evaluation must use the factor's reference motif")
     if reference != reference_catalog(design)[target_settings["factor"]]:
-        raise ValueError("evaluation reference differs from the declared reference contents")
+        raise ValueError("evaluation reference differs from the reference file")
     return pairs, reference
 
 
 def matrix(rows, features):
-    # Convert only preselected indicators to a numeric matrix.
-    # AP, dilution level, and TOMTOM are not predictors: TOMTOM supplies the
-    # outcome, AP is complementary evidence, and dilution is a known intervention.
+    # Predictors only. TOMTOM gives the outcome; AP and signal level are not predictors.
     values = np.asarray([[r[f] for f in features] for r in rows], dtype=float)
     if not np.isfinite(values).all():
         raise ValueError("nonfinite diagnostic features")
@@ -183,36 +169,31 @@ def matrix(rows, features):
 
 
 def fit_models(rows, design, reference):
-    # Fit on development data only. Serialize coefficients and scaling in readable
-    # JSON; validation does not need to load executable pickle objects.
-    # C=1 regularization limits coefficients but does not eliminate overfitting risk.
+    # Fitted on the development cohort only; coefficients and scaling are saved as JSON.
     labels = np.asarray([r["weak_reference"] for r in rows])
     if len(set(labels)) != 2:
-        raise ValueError("development has only one reference-outcome class; tables are saved, but a diagnostic cannot be fitted")
+        raise ValueError("the development cohort has a single outcome class; the pair table is saved, but no diagnostic is fitted")
     models = {}
     for name, features in MODELS.items():
         x = matrix(rows, features)
         mean, scale = x.mean(axis=0), x.std(axis=0)
-        # Standardization puts variables on comparable scales. A constant column
-        # receives divisor 1; after centering it is zero without division by zero.
+        # Constant columns get scale 1.
         scale[scale == 0] = 1
         model = LogisticRegression(C=design["reliability"]["logistic_C"], solver="lbfgs", max_iter=2000)
         model.fit((x - mean) / scale, labels)
         if int(model.n_iter_[0]) >= 2000:
-            raise ValueError("logistic fit did not converge; do not use a partial fit")
+            raise ValueError("logistic fit did not converge")
         models[name] = {"features": features, "mean": mean.tolist(), "scale": scale.tolist(),
                         "coefficients": model.coef_[0].tolist(), "intercept": float(model.intercept_[0])}
-    # Include GABPA in the frozen artifact as well: its reference cannot be
-    # selected or changed after observing the external test.
+    # The GABPA reference is stored too, so it is fixed before the external test.
     return {"schema_version": 2, "design": design, "reference": reference,
             "references": reference_catalog(design), "models": models,
             "development_cohort": rows[0]["cohort"], "sklearn_version": sklearn.__version__}
 
 
 def predictions(rows, frozen):
-    # Reuse development means, scales, and coefficients; never recompute them in
-    # external contexts. The sigmoid gives a [0,1] score, but we do not claim it
-    # is a biologically calibrated probability.
+    # Development means, scales and coefficients are reused as they are.
+    # The sigmoid score is not a calibrated probability.
     scores = {"disagreement": np.asarray([r["disagreement"] for r in rows]),
               "resampling": np.asarray([r["resampling_instability"] for r in rows])}
     for name, model in frozen["models"].items():
@@ -223,17 +204,14 @@ def predictions(rows, frozen):
 
 
 def choose_threshold(labels, scores, limit):
-    """Lowest threshold meeting the development false-alert constraint; ties intact."""
-    # Empirical false-alert limit in development. It does NOT guarantee 10% on
-    # external data. A threshold above the largest score alerts on none.
+    """Lowest threshold meeting the development false-alert limit (ties kept together)."""
+    # The 10% limit holds on the development data only.
     thresholds = np.append(np.unique(scores), np.nextafter(max(scores), np.inf))
     return float(next(t for t in thresholds if np.mean(scores[labels == 0] >= t) <= limit))
 
 
 def performance(labels, scores, threshold):
-    # Here the positive class is 'weak reference recovery', not a positive ChIP
-    # sequence. Diagnostic AP and region AP use different units. A single class
-    # makes AP/AUROC comparisons undefined.
+    # Positive class here = weak reference recovery (not a ChIP peak).
     prediction = scores >= threshold
     positives, negatives = int(sum(labels)), int(sum(labels == 0))
     tp = int(sum(prediction & (labels == 1)))
@@ -250,10 +228,8 @@ def performance(labels, scores, threshold):
 
 
 def incremental_interval(rows, labels, scores, settings):
-    """Conditional paired bootstrap: whole six-level blocks, frozen coefficients."""
-    # Resample whole blocks, keeping their six dependent levels together.
-    # Do not refit the model: the interval is conditional on the fit, reference,
-    # and data pool. Blocks may share sequences; this is not biological uncertainty.
+    """Paired bootstrap over whole six-level blocks with the fitted coefficients kept fixed."""
+    # Whole blocks keep their six dependent levels together; no refitting.
     groups = defaultdict(list)
     for index, row in enumerate(rows):
         groups[row["sample"]].append(index)
@@ -270,24 +246,22 @@ def incremental_interval(rows, labels, scores, settings):
     return {"delta_ap": float(average_precision_score(labels, augmented) - average_precision_score(labels, baseline)) if both else None,
             "ci95": np.quantile(deltas, [0.025, 0.975]).tolist() if deltas else None,
             "requested": settings["bootstrap"], "usable": len(deltas), "blocks": len(blocks),
-            "interpretation": "Conditional on this experiment, shared data pools and frozen development fit; not biological replication or a population CI."}
+            "interpretation": "Conditional on the development fit and on these data."}
 
 
 def main():
-    # Ordem deliberada: tabular -> opcionalmente ajustar OU aplicar congelado.
-    # A development set with one class saves the table but does not fabricate a fit.
+    # Tabulate first, then fit or apply. With a single class only the table is saved.
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--evaluation", type=Path, required=True)
     p.add_argument("--config", type=Path, default=Path(__file__).resolve().parents[1] / "config/design.json")
     mode = p.add_mutually_exclusive_group()
-    mode.add_argument("--fit", action="store_true", help="Fit only on the declared development cohort")
+    mode.add_argument("--fit", action="store_true", help="Fit on the development cohort")
     mode.add_argument("--frozen", type=Path, help="Apply development coefficients/thresholds without refitting")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     design = json.loads(args.config.read_text())
     reliability_config = design["reliability"]
-    # Parameter bounds prevent accidental JSON edits from producing a degenerate
-    # distance, an empty bootstrap, or uninterpretable thresholds.
+    # Reject out-of-range settings.
     if (not 0 < reliability_config["minimum_overlap_fraction"] <= 1
             or not 0 < reliability_config["reference_p_threshold"] < 1
             or not 0 <= reliability_config["development_false_positive_limit"] < 1
@@ -297,14 +271,14 @@ def main():
     cohort = rows[0]["cohort"]
     _, target_settings = cohort_settings(design, cohort)
     if args.fit and cohort != design["development_cohort"]:
-        p.error("fit is restricted to the declared development cohort")
+        p.error("--fit is only for the development cohort")
     if args.frozen and cohort not in design["validation_cohorts"]:
-        p.error("frozen diagnostics require a declared external cohort")
+        p.error("--frozen is only for the external cohorts")
     args.output.mkdir(parents=True, exist_ok=False)
     atomic_tsv(args.output / "pairs.tsv", rows, list(rows[0]))
     atomic_json(args.output / "protocol.json", {"design": design, "reference": reference,
         "source": str(args.evaluation.resolve()), "cohort": cohort,
-        "outcome": {"event": "at least one anchor motif lacks qualifying reference match; not molecular ground truth",
+        "outcome": {"event": "at least one of the two primary motifs does not match the reference",
                      "reference": target_settings["reference_id"], "p_threshold": target_settings["reference_p_threshold"],
                      "minimum_overlap": target_settings["reference_minimum_overlap"]}})
     if not args.fit and not args.frozen:
@@ -320,7 +294,7 @@ def main():
         return
     frozen = fit_models(rows, design, reference) if args.fit else json.loads(args.frozen.read_text())
     if frozen["design"] != design or frozen.get("references") != reference_catalog(design):
-        raise ValueError("validation protocol/reference differs from the frozen development artifact")
+        raise ValueError("protocol or reference differs from the fitted development diagnostic")
     scores = predictions(rows, frozen)
     if args.fit:
         frozen["thresholds"] = {name: choose_threshold(labels, value, design["reliability"]["development_false_positive_limit"])
@@ -331,8 +305,7 @@ def main():
               "overall": {name: performance(labels, value, frozen["thresholds"][name]) for name, value in scores.items()},
               "by_level": {}}
     for level in sorted({r["signal_percent"] for r in rows}):
-        # A global association may merely track dilution. Stratification exposes
-        # this issue; ten pairs per level limit evaluation precision.
+        # Per-level results, since a pooled association can just follow the signal level.
         indices = np.asarray([i for i, r in enumerate(rows) if r["signal_percent"] == level])
         report["by_level"][str(level)] = {name: performance(labels[indices], value[indices], frozen["thresholds"][name])
                                            for name, value in scores.items()}

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run exploratory extensions, final analysis, and provenance recording.
-# Existing complete plans, discoveries, and evaluations are reused.
+# Exploratory extensions (CTCF fine grid, GABPA widths), final analysis and provenance.
+# Completed plans, discoveries and evaluations are reused.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -13,24 +13,19 @@ export PYTHONDONTWRITEBYTECODE=1
 
 [[ "$JOBS" =~ ^[1-9][0-9]*$ ]] || { printf 'JOBS must be a positive integer.\n' >&2; exit 2; }
 
-run_extension() {
-    local cohort=$1
-    local plan="$WORK/extensions/fine-$cohort/plan.json"
-    local out="$WORK/results/extensions/fine-$cohort"
-    if [[ ! -s "$plan" ]]; then
-        "$PYTHON" "$SCRIPT_DIR/09_extension_plan.py" --mode fine-ctcf \
-            --cohort "$cohort" --work "$WORK" --levels 55 60 65 70 --samples 10 \
-            --output "$WORK/extensions/fine-$cohort"
-    fi
+# Stages 06, 07 and the summary for one extension plan, reusing completed steps.
+run_plan() {
+    local cohort=$1 plan=$2 out=$3
+    local processed="$WORK/data/processed/$cohort"
     mkdir -p "$out/discoveries"
     "$PYTHON" "$SCRIPT_DIR/06_discover.py" --plan "$plan" \
-        --background "$WORK/data/processed/$cohort/background/train_negatives_markov2.txt" \
+        --background "$processed/background/train_negatives_markov2.txt" \
         --jobs "$JOBS" --timeout "$MEME_TIMEOUT" --output "$out/discoveries" --execute
     if [[ ! -s "$out/evaluation/metrics.tsv" ]]; then
         "$PYTHON" "$SCRIPT_DIR/07_evaluate.py" --discoveries "$out/discoveries" \
-            --positives "$WORK/data/processed/$cohort/datasets/test_positives.fa" \
-            --negatives "$WORK/data/processed/$cohort/datasets/test_negatives.fa" \
-            --background "$WORK/data/processed/$cohort/background/train_negatives_markov2.txt" \
+            --positives "$processed/datasets/test_positives.fa" \
+            --negatives "$processed/datasets/test_negatives.fa" \
+            --background "$processed/background/train_negatives_markov2.txt" \
             --config "$ROOT/config/design.json" --order 2 --pseudocount 0.5 \
             --output "$out/evaluation"
     fi
@@ -42,34 +37,23 @@ run_extension() {
 
 bash "$SCRIPT_DIR/00_preflight.sh"
 for cohort in calu3-development a549-encsr035oxa mcf7-encsr000ahd; do
-    run_extension "$cohort"
+    if [[ ! -s "$WORK/extensions/fine-$cohort/plan.json" ]]; then
+        "$PYTHON" "$SCRIPT_DIR/09_extension_plan.py" --mode fine-ctcf \
+            --cohort "$cohort" --work "$WORK" --levels 55 60 65 70 --samples 10 \
+            --output "$WORK/extensions/fine-$cohort"
+    fi
+    run_plan "$cohort" "$WORK/extensions/fine-$cohort/plan.json" "$WORK/results/extensions/fine-$cohort"
 done
 
-GABPA_PLAN="$WORK/extensions/gabpa-width/plan.json"
-GABPA_OUT="$WORK/results/extensions/gabpa-width"
-if [[ ! -s "$GABPA_PLAN" ]]; then
+GABPA=gabpa-a549-encsr000bpy
+if [[ ! -s "$WORK/extensions/gabpa-width/plan.json" ]]; then
     "$PYTHON" "$SCRIPT_DIR/09_extension_plan.py" --mode gabpa-width \
-        --cohort gabpa-a549-encsr000bpy --work "$WORK" --levels 50 75 100 \
+        --cohort "$GABPA" --work "$WORK" --levels 50 75 100 \
         --samples 10 --widths 10 11 12 13 14 \
-        --source-plan "$WORK/data/processed/gabpa-a549-encsr000bpy/trajectories/plan.json" \
+        --source-plan "$WORK/data/processed/$GABPA/trajectories/plan.json" \
         --output "$WORK/extensions/gabpa-width"
 fi
-mkdir -p "$GABPA_OUT/discoveries"
-"$PYTHON" "$SCRIPT_DIR/06_discover.py" --plan "$GABPA_PLAN" \
-    --background "$WORK/data/processed/gabpa-a549-encsr000bpy/background/train_negatives_markov2.txt" \
-    --jobs "$JOBS" --timeout "$MEME_TIMEOUT" --output "$GABPA_OUT/discoveries" --execute
-if [[ ! -s "$GABPA_OUT/evaluation/metrics.tsv" ]]; then
-    "$PYTHON" "$SCRIPT_DIR/07_evaluate.py" --discoveries "$GABPA_OUT/discoveries" \
-        --positives "$WORK/data/processed/gabpa-a549-encsr000bpy/datasets/test_positives.fa" \
-        --negatives "$WORK/data/processed/gabpa-a549-encsr000bpy/datasets/test_negatives.fa" \
-        --background "$WORK/data/processed/gabpa-a549-encsr000bpy/background/train_negatives_markov2.txt" \
-        --config "$ROOT/config/design.json" --order 2 --pseudocount 0.5 \
-        --output "$GABPA_OUT/evaluation"
-fi
-if [[ ! -s "$GABPA_OUT/summary.json" ]]; then
-    "$PYTHON" "$SCRIPT_DIR/10_summarize_extension.py" \
-        --evaluation "$GABPA_OUT/evaluation" --output "$GABPA_OUT/summary.json"
-fi
+run_plan "$GABPA" "$WORK/extensions/gabpa-width/plan.json" "$WORK/results/extensions/gabpa-width"
 
 "$PYTHON" "$SCRIPT_DIR/11_final_analysis.py" --work "$WORK" \
     --output "$ROOT/results/final_analysis.json" \

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic and atomic I/O helpers for robustness experiments."""
+"""Atomic JSON/TSV writers and a TSV reader."""
 
 from __future__ import annotations
 

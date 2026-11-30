@@ -1,21 +1,20 @@
 #!/usr/bin/env bash
-# Run stages 00–08 in order. Incomplete prepared stages fail rather than being
-# mixed with a new run; discovery and evaluation resume complete cells.
+# Run stages 00-08 in order. An incomplete prepared stage stops the run;
+# discovery and evaluation resume from completed cells.
 set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PIPELINE_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
-REPO_DIR=$PIPELINE_DIR
 source "$SCRIPT_DIR/lib/common.sh"
 
-WORK=${CTCF_WORK:-$REPO_DIR/work/main}
+WORK=${CTCF_WORK:-$PIPELINE_DIR/work/main}
 JOBS=${JOBS:-3}
 TIMEOUT=${MEME_TIMEOUT:-3600}
 CHECK_ONLY=0
 
 usage() {
     printf 'Usage: bash %s [--work DIR] [--jobs N] [--timeout SECONDS] [--check-only]\n' "$0"
-    printf 'The single main pipeline downloads/reuses GRCh38 and frozen ENCODE peak sets, then runs stages 02–08.\n'
+    printf 'Downloads (or reuses) GRCh38 and the ENCODE peak sets, then runs stages 02-08.\n'
 }
 while (($#)); do
     case $1 in
@@ -51,7 +50,7 @@ reuse_or_empty() {
         log "REUSE $label"
         return 0
     fi
-    [[ ! -e $directory ]] || die "$label is incomplete at $directory; inspect it instead of mixing outputs"
+    [[ ! -e $directory ]] || die "$label is incomplete at $directory"
     return 1
 }
 
@@ -66,7 +65,7 @@ prepare_and_run() {
     local trajectories=$processed/trajectories
     local datasets=$processed/datasets
 
-    log "$cohort: stage 02 — windows and split"
+    log "$cohort: stage 02: windows and split"
     if ! reuse_or_empty "$cohort/02" "$split" \
         "$split/ctcf_train_test.tsv" "$split/ctcf_train_test.json" "$split/ctcf_windows_${WINDOW_LENGTH}nt.json"; then
         python3 "$SCRIPT_DIR/02_prepare_splits.py" --narrowpeak "$peaks" \
@@ -74,7 +73,7 @@ prepare_and_run() {
             --config "$ROBUSTNESS" --output-dir "$split"
     fi
 
-    log "$cohort: stage 03 — negatives and FASTA files"
+    log "$cohort: stage 03: negatives and FASTA files"
     if ! reuse_or_empty "$cohort/03" "$pairs" \
         "$pairs/ctcf_negative_pairs.tsv" "$pairs/ctcf_negative_pairs.json" \
         "$datasets/train_positives.fa" "$datasets/train_negatives.fa" \
@@ -87,7 +86,7 @@ prepare_and_run() {
             --config "$ROBUSTNESS" --output-dir "$pairs" --fasta-dir "$datasets"
     fi
 
-    log "$cohort: stage 04 — background"
+    log "$cohort: stage 04: background"
     if ! reuse_or_empty "$cohort/04" "$background" \
         "$background/train_negatives_markov2.txt" "$background/uniform_order0.txt" "$background/summary.json"; then
         python3 "$SCRIPT_DIR/04_prepare_background.py" \
@@ -97,7 +96,7 @@ prepare_and_run() {
             --uniform-output "$background/uniform_order0.txt" --summary "$background/summary.json"
     fi
 
-    log "$cohort: stage 05 — trajectories and plan"
+    log "$cohort: stage 05: trajectories and plan"
     if ! reuse_or_empty "$cohort/05" "$trajectories" "$trajectories/plan.json"; then
         python3 "$SCRIPT_DIR/05_trajectories.py" --cohort "$cohort" \
             --datasets "$datasets" --pairs "$pairs/ctcf_negative_pairs.tsv" \
@@ -133,9 +132,9 @@ if pairs["inputs"] != list(map(resolve, (split_table,
                                            genome, sizes, peaks, blacklist, robustness))):
     raise SystemExit(f"negative-pair provenance differs from current inputs: {pairs_path}")
 if pairs.get("gc_tolerance") != negative_expected["gc_tolerance"]:
-    raise SystemExit(f"negative-pair GC tolerance differs from declared cohort protocol: {pairs_path}")
+    raise SystemExit(f"negative-pair GC tolerance differs from the cohort settings: {pairs_path}")
 if pairs.get("maximum_rounds") != negative_expected["max_rounds"]:
-    raise SystemExit(f"negative-pair search budget differs from declared cohort protocol: {pairs_path}")
+    raise SystemExit(f"negative-pair search budget differs from the cohort settings: {pairs_path}")
 if background["source"] != resolve(pathlib.Path(background_path).parent.parent / "datasets/train_negatives.fa"):
     raise SystemExit(f"background source differs from current datasets: {background_path}")
 if plan.get("config") != design:
@@ -151,45 +150,45 @@ for task in tasks:
         raise SystemExit(f"trajectory input is missing: {fasta}")
 PY
 
-    log "$cohort: stage 06 — discovery (resumable)"
+    log "$cohort: stage 06: discovery"
     python3 "$SCRIPT_DIR/06_discover.py" --plan "$trajectories/plan.json" \
         --background "$background/train_negatives_markov2.txt" \
         --jobs "$JOBS" --timeout "$TIMEOUT" --output "$results/discoveries" --execute
 
-    log "$cohort: stage 07 — evaluation (resumable)"
+    log "$cohort: stage 07: evaluation"
     python3 "$SCRIPT_DIR/07_evaluate.py" --discoveries "$results/discoveries" \
         --positives "$datasets/test_positives.fa" --negatives "$datasets/test_negatives.fa" \
         --background "$background/train_negatives_markov2.txt" --config "$DESIGN" \
         --order 2 --pseudocount 0.5 --output "$results/evaluation"
 }
 
-log "stage 00 — environment and syntax"
+log "stage 00: environment and syntax"
 bash "$SCRIPT_DIR/00_preflight.sh"
 if ((CHECK_ONLY)); then
-    log "Inputs, dependencies, and syntax verified; no download or experiment was started."
+    log "Checks passed (nothing downloaded or run)."
     exit 0
 fi
 WINDOW_LENGTH=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["window_length_nt"])' "$ROBUSTNESS")
 
-log "stage 01 — fixed inputs (download only when absent)"
-bash "$SCRIPT_DIR/01_download_inputs.sh" "$PIPELINE_DIR/manifests/inputs/external_peak_sets.tsv" "$RAW_PEAKS" "$GENOME_DIR"
+log "stage 01: inputs"
+bash "$SCRIPT_DIR/01_download_inputs.sh" "$PIPELINE_DIR/manifests/external_peak_sets.tsv" "$RAW_PEAKS" "$GENOME_DIR"
 
 prepare_and_run calu3-development "$RAW_PEAKS/calu3-development.narrowPeak"
 
 DEV_RESULTS=$WORK/results/calu3-development
-    log "calu3-development: stage 08 — fitting and freezing"
+log "calu3-development: stage 08: fit"
 if ! reuse_or_empty "calu3-development/08" "$DEV_RESULTS/reliability" \
     "$DEV_RESULTS/reliability/pairs.tsv" "$DEV_RESULTS/reliability/protocol.json" "$DEV_RESULTS/reliability/summary.json"; then
-        python3 "$SCRIPT_DIR/08_reliability.py" --evaluation "$DEV_RESULTS/evaluation" \
+    python3 "$SCRIPT_DIR/08_reliability.py" --evaluation "$DEV_RESULTS/evaluation" \
         --config "$DESIGN" --fit --output "$DEV_RESULTS/reliability"
 fi
 [[ -s $DEV_RESULTS/reliability/frozen_diagnostic.json ]] || \
-    die "Development cohort did not produce a frozen diagnostic; external evaluation was not run"
+    die "No fitted diagnostic for the development cohort"
 
 for cohort in a549-encsr035oxa mcf7-encsr000ahd gabpa-a549-encsr000bpy; do
     prepare_and_run "$cohort" "$RAW_PEAKS/$cohort.narrowPeak"
     results=$WORK/results/$cohort
-    log "$cohort: stage 08 — external evaluation"
+    log "$cohort: stage 08: external evaluation"
     if ! reuse_or_empty "$cohort/08" "$results/reliability" \
         "$results/reliability/pairs.tsv" "$results/reliability/protocol.json" \
         "$results/reliability/predictions.tsv" "$results/reliability/summary.json"; then
@@ -199,4 +198,4 @@ for cohort in a549-encsr035oxa mcf7-encsr000ahd gabpa-a549-encsr000bpy; do
     fi
 done
 
-log "Main pipeline completed. Results: $WORK/results"
+log "Done. Results: $WORK/results"

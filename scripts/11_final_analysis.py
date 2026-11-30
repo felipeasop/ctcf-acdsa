@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Final, read-only analysis for the ACDSA manuscript.
+"""Statistical analysis for the ACDSA paper.
 
-Pairs anchor OOPS/ZOOPS motifs, evaluates disagreement with three bounded
-column distances, residualizes quality within cohort-by-signal cells, and
-bootstraps whole trajectories. It never reruns MEME or TOMTOM.
+Pairs the primary OOPS/ZOOPS motifs, measures disagreement with three column
+distances, residualizes quality within cohort-by-signal cells and bootstraps
+whole trajectories. Reads evaluation outputs only.
 """
 import argparse
 import csv
@@ -17,6 +17,7 @@ from sklearn.linear_model import LinearRegression
 from sklearn.metrics import mean_squared_error
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from experiments import recovers_reference
 from motif_scoring import parse_meme_xml, reverse_complement_matrix
 from robustness_io import atomic_json, atomic_tsv
 
@@ -41,14 +42,16 @@ def column_distance(a, b, metric):
 
 
 def distance(left, right, metric="jsd", fraction=.8):
-    a = np.asarray(left, float); a /= a.sum(axis=1, keepdims=True)
+    a = np.asarray(left, float)
+    a /= a.sum(axis=1, keepdims=True)
     minimum = math.ceil(fraction * max(len(left), len(right)))
     best = float("inf")
     for raw in (right, reverse_complement_matrix(right)):
-        b = np.asarray(raw, float); b /= b.sum(axis=1, keepdims=True)
+        b = np.asarray(raw, float)
+        b /= b.sum(axis=1, keepdims=True)
         for offset in range(-len(b) + minimum, len(a) - minimum + 1):
             start, end = max(0, offset), min(len(a), offset + len(b))
-            x, y = a[start:end], b[start-offset:end-offset]
+            x, y = a[start:end], b[start - offset:end - offset]
             overlap = end - start
             unmatched = len(a) + len(b) - 2 * overlap
             score = (column_distance(x, y, metric).sum() + unmatched) / (overlap + unmatched)
@@ -88,7 +91,7 @@ def load_pairs(label, evaluation):
 
 
 def center_within_groups(values, groups):
-    """Remove group means while retaining one common slope downstream."""
+    """Subtract the group means."""
     out = np.asarray(values, float).copy()
     for group in sorted(set(groups)):
         idx = np.asarray([i for i, g in enumerate(groups) if g == group])
@@ -102,7 +105,7 @@ def corr(x, y):
 
 
 def ols_predict(x, y):
-    """Return OLS predictions without estimator-state or serialization."""
+    """OLS fitted values."""
     x = np.asarray(x, float)
     y = np.asarray(y, float)
     if x.ndim == 1:
@@ -121,15 +124,13 @@ def r_squared(y, prediction):
 
 
 def conditional_statistic(rows, model, metric="jsd"):
-    """Use one coherent fixed-effect model for partial r and incremental R2.
+    """Partial r and incremental R2 from one fixed-effect model.
 
-    Outcome, disagreement, and every control are first centered within the
-    cohort-by-signal-by-width cells. Common control slopes are then fitted on
-    the centered data. This is the Frisch--Waugh--Lovell fixed-effect result;
-    it does not fit a separate slope from only ten observations in each cell.
+    Outcome, disagreement and controls are centered within cohort-by-signal-by-width
+    cells, then common slopes are fitted (Frisch-Waugh-Lovell).
     """
     groups = [(r["cohort"], r["signal"], r["width"]) for r in rows]
-    y = center_within_groups([1-r[f"{model}_ap"] for r in rows], groups)
+    y = center_within_groups([1 - r[f"{model}_ap"] for r in rows], groups)
     d = center_within_groups([r[metric] for r in rows], groups)
     baseline_names = [f"{model}_conf", f"{model}_resampling"] + (["zoops_fraction"] if model == "zoops" else [])
     x = np.column_stack([center_within_groups([r[n] for r in rows], groups) for n in baseline_names])
@@ -246,29 +247,31 @@ def gabpa_descriptive(evaluation):
             }
         selected = [row for row in rows
                     if row["model"] == model and float(row["signal_percent"]) == 100]
-        hits = 0
-        for row in selected:
-            result = json.loads((evaluation / row["evaluation_id"] / "result.json").read_text())
-            hits += any(float(match["p-value"]) <= .05 and int(match["Overlap"]) >= 8
-                        for match in result["tomtom"])
+        hits = sum(recovers_reference(json.loads((evaluation / row["evaluation_id"] / "result.json").read_text())["tomtom"], 8)
+                   for row in selected)
         reference_at_full_signal[model] = {"matches": hits, "total": len(selected),
                                            "p_threshold": .05, "minimum_overlap": 8}
     return {"by_level": by_level, "reference_at_100_percent": reference_at_full_signal}
 
 
 def frozen_transfer(train, test, model):
-    names=[f"{model}_conf",f"{model}_resampling"]+(["zoops_fraction"] if model=="zoops" else [])
-    def arr(rows, full):
-        return np.asarray([[r[n] for n in names]+([r["jsd"]] if full else []) for r in rows])
-    ytr=np.asarray([1-r[f"{model}_ap"] for r in train]); yte=np.asarray([1-r[f"{model}_ap"] for r in test])
-    out={}
-    for key,full in (("baseline",False),("augmented",True)):
-        xtr,xte=arr(train,full),arr(test,full)
-        mean=xtr.mean(0); scale=xtr.std(0); scale[scale==0]=1
-        fit=LinearRegression().fit((xtr-mean)/scale,ytr)
-        pred=fit.predict((xte-mean)/scale)
-        out[key]={"rmse":float(mean_squared_error(yte,pred)**.5),"r":corr(pred,yte)}
-    out["delta_rmse"]=out["augmented"]["rmse"]-out["baseline"]["rmse"]
+    """Fit on `train`, predict `test` without refitting; RMSE with and without disagreement."""
+    names = [f"{model}_conf", f"{model}_resampling"] + (["zoops_fraction"] if model == "zoops" else [])
+
+    def features(rows, with_jsd):
+        return np.asarray([[r[n] for n in names] + ([r["jsd"]] if with_jsd else []) for r in rows])
+
+    y_train = np.asarray([1 - r[f"{model}_ap"] for r in train])
+    y_test = np.asarray([1 - r[f"{model}_ap"] for r in test])
+    out = {}
+    for key, with_jsd in (("baseline", False), ("augmented", True)):
+        x_train, x_test = features(train, with_jsd), features(test, with_jsd)
+        mean, scale = x_train.mean(0), x_train.std(0)
+        scale[scale == 0] = 1
+        fit = LinearRegression().fit((x_train - mean) / scale, y_train)
+        prediction = fit.predict((x_test - mean) / scale)
+        out[key] = {"rmse": float(mean_squared_error(y_test, prediction) ** .5), "r": corr(prediction, y_test)}
+    out["delta_rmse"] = out["augmented"]["rmse"] - out["baseline"]["rmse"]
     return out
 
 
@@ -299,39 +302,39 @@ def main():
         gabpa_summary = json.loads(args.gabpa_diagnostics.resolve().read_text())
     else:
         work = args.work.resolve()
-        fine=[]
+        fine = []
         for label in labels:
-            fine += load_pairs(label, work/f"results/extensions/fine-{label}/evaluation")
+            fine += load_pairs(label, work / f"results/extensions/fine-{label}/evaluation")
         coarse = load_coarse_pairs(work, labels)
-        gabpa_evaluation = work/"results/extensions/gabpa-width/evaluation"
-        gabpa=load_pairs("gabpa-a549-encsr000bpy", gabpa_evaluation)
+        gabpa_evaluation = work / "results/extensions/gabpa-width/evaluation"
+        gabpa = load_pairs("gabpa-a549-encsr000bpy", gabpa_evaluation)
         write_pairs(args.pairs_output.resolve(), {"ctcf_initial": coarse,
                                                   "ctcf_fine": fine,
                                                   "gabpa_width": gabpa})
         gabpa_summary = gabpa_descriptive(gabpa_evaluation)
         atomic_json(args.gabpa_diagnostics.resolve(), gabpa_summary, overwrite=True)
-    calu=[r for r in fine if r["cohort"]=="calu3-development"]
-    payload={"schema_version": 2,
+    calu = [r for r in fine if r["cohort"] == "calu3-development"]
+    payload = {"schema_version": 2,
              "status": "exploratory_post_initial_stress_test",
              "model": "cell-centered common control slopes; trajectory-cluster bootstrap",
              "bootstrap": {"replicates": args.bootstrap, "seed": args.seed},
              "ctcf_fine":{}, "ctcf_coarse":{}, "ctcf_by_cohort":{},
              "gabpa_width":{}, "sensitivity":{}, "leave_one_trajectory_out":{},
              "frozen_transfer":{}, "gabpa_descriptive": gabpa_summary}
-    for model in ("oops","zoops"):
-        payload["ctcf_fine"][model]=summarize(fine,model,boot=args.bootstrap,seed=args.seed)
-        payload["ctcf_coarse"][model]=summarize(coarse,model,boot=args.bootstrap,seed=args.seed+1)
-        payload["gabpa_width"][model]=summarize(gabpa,model,boot=args.bootstrap,seed=args.seed+2)
+    for model in ("oops", "zoops"):
+        payload["ctcf_fine"][model] = summarize(fine, model, boot=args.bootstrap, seed=args.seed)
+        payload["ctcf_coarse"][model] = summarize(coarse, model, boot=args.bootstrap, seed=args.seed + 1)
+        payload["gabpa_width"][model] = summarize(gabpa, model, boot=args.bootstrap, seed=args.seed + 2)
         payload["ctcf_by_cohort"][model] = {
             label: conditional_statistic([r for r in fine if r["cohort"] == label], model)
             for label in labels}
-        payload["sensitivity"][model]={m:conditional_statistic(fine,model,m)["partial_r"]
-                                       for m in ("jsd","tv","hellinger")}
-        payload["leave_one_trajectory_out"][model]=leave_one_trajectory_out(fine,model)
-        payload["frozen_transfer"][model]={}
-        for label in ("a549-encsr035oxa","mcf7-encsr000ahd","gabpa-a549-encsr000bpy"):
-            test=(gabpa if label.startswith("gabpa") else [r for r in fine if r["cohort"]==label])
-            payload["frozen_transfer"][model][label]=frozen_transfer(calu,test,model)
+        payload["sensitivity"][model] = {m: conditional_statistic(fine, model, m)["partial_r"]
+                                         for m in ("jsd", "tv", "hellinger")}
+        payload["leave_one_trajectory_out"][model] = leave_one_trajectory_out(fine, model)
+        payload["frozen_transfer"][model] = {}
+        for label in ("a549-encsr035oxa", "mcf7-encsr000ahd", "gabpa-a549-encsr000bpy"):
+            test = gabpa if label.startswith("gabpa") else [r for r in fine if r["cohort"] == label]
+            payload["frozen_transfer"][model][label] = frozen_transfer(calu, test, model)
     atomic_json(args.output, payload, overwrite=True)
     print(json.dumps({"output": str(args.output.resolve()),
                       "bootstrap_replicates": args.bootstrap,
@@ -341,4 +344,5 @@ def main():
                       "pairs_output": None if args.pairs_input else str(args.pairs_output.resolve())}))
 
 
-if __name__ == "__main__": main()
+if __name__ == "__main__":
+    main()

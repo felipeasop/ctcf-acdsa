@@ -1,14 +1,11 @@
 #!/usr/bin/env python3
 """Read nonempty FASTA records with unique first-token identifiers."""
-# Library, not a pipeline stage: convert FASTA headers and sequence lines into
-# records. Callers decide how ambiguous bases are handled.
 
 from collections.abc import Iterator
 from pathlib import Path
 
 
 def read_fasta(path: Path) -> Iterator[tuple[str, str]]:
-    # Yield one record at a time; retain seen IDs to prevent ambiguous joins.
     header: str | None = None
     chunks: list[str] = []
     identifiers: set[str] = set()
@@ -19,7 +16,6 @@ def read_fasta(path: Path) -> Iterator[tuple[str, str]]:
                 continue
             if line.startswith(">"):
                 if header is not None:
-                    # A new header closes the previous sequence.
                     if not chunks:
                         raise ValueError(f"empty FASTA sequence: {header} in {path}")
                     yield header, "".join(chunks)
@@ -33,7 +29,6 @@ def read_fasta(path: Path) -> Iterator[tuple[str, str]]:
             else:
                 chunks.append(line)
     if header is not None:
-        # The final record has no following header and requires this flush.
         if not chunks:
             raise ValueError(f"empty FASTA sequence: {header} in {path}")
         yield header, "".join(chunks)

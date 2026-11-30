@@ -11,7 +11,6 @@ from pathlib import Path
 
 @dataclass(frozen=True, order=True)
 class Region:
-    # Immutable object: invalid regions are rejected at construction time.
     chrom: str
     start: int
     end: int
@@ -37,9 +36,9 @@ class IntervalIndex:
                     merged[-1][1] = max(merged[-1][1], end)
                 else:
                     merged.append([start, end])
-            frozen = [(start, end) for start, end in merged]
-            self._merged[chrom] = frozen
-            self._starts[chrom] = [start for start, _ in frozen]
+            intervals = [(start, end) for start, end in merged]
+            self._merged[chrom] = intervals
+            self._starts[chrom] = [start for start, _ in intervals]
 
     def overlaps(self, region: Region) -> bool:
         intervals = self._merged.get(region.chrom, [])
@@ -47,15 +46,9 @@ class IntervalIndex:
         index = bisect.bisect_left(starts, region.end) - 1
         return index >= 0 and intervals[index][1] > region.start
 
-    def contains(self, region: Region) -> bool:
-        intervals = self._merged.get(region.chrom, [])
-        starts = self._starts.get(region.chrom, [])
-        index = bisect.bisect_right(starts, region.start) - 1
-        return index >= 0 and intervals[index][1] >= region.end
-
 
 class MutableIntervalIndex:
-    """Bucketed index for efficient incremental insertion and overlap checks."""
+    """Bucketed index for incremental insertion and overlap queries."""
 
     def __init__(self, bucket_size: int = 4096) -> None:
         if bucket_size < 1:
@@ -114,7 +107,7 @@ def read_chrom_sizes(path: Path) -> dict[str, int]:
 
 
 def chromosome_alias(chrom: str, chrom_sizes: dict[str, int]) -> str | None:
-    """Resolve only common UCSC/Ensembl aliases, never assembly coordinates."""
+    """Map common UCSC/Ensembl chromosome aliases."""
     bare = chrom.removeprefix("chr")
     aliases = [chrom, bare, f"chr{bare}"]
     if bare in ("M", "MT"):

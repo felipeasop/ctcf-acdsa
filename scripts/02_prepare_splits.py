@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summit windows, blacklist filtering and deterministic overlap-group splitting."""
+"""Summit windows, blacklist filtering and the grouped train/test split."""
 import argparse
 import json
 import math
@@ -66,11 +66,11 @@ def filter_blacklisted_windows(rows, blacklist, chrom_sizes):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--narrowpeak", type=Path, default=ROOT / "results/preprocessing/peaks/ctcf_peaks.qvalue_sorted.narrowPeak")
-    p.add_argument("--chrom-sizes", type=Path, default=ROOT / "genome/GRCh38.chrom.sizes")
+    p.add_argument("--narrowpeak", type=Path, required=True)
+    p.add_argument("--chrom-sizes", type=Path, required=True)
     p.add_argument("--blacklist", type=Path, default=ROOT / "references/hg38-blacklist.v2.bed")
     p.add_argument("--config", type=Path, default=ROOT / "config/robustness.json")
-    p.add_argument("--output-dir", type=Path, default=ROOT / "manifests/splits")
+    p.add_argument("--output-dir", type=Path, required=True)
     args = p.parse_args()
     config = json.loads(args.config.read_text())
     extension, length = int(config["window_extension_bp"]), int(config["window_length_nt"])

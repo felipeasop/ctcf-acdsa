@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score frozen motifs and save all TOMTOM fields, independently of discovery."""
+"""Score discovered motifs on held-out sequences and compare them with TOMTOM."""
 import argparse
 import csv
 import gzip
@@ -14,14 +14,23 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from experiments import cohort_settings, discovery_runs, evaluation_protocol, legacy_runs, tomtom_rows
+from experiments import cohort_settings, discovery_runs, evaluation_protocol, tomtom_rows
+from meme_suite import meme_program
 from motif_scoring import apply_pwm_pseudocount, parse_markov, parse_meme_xml, score_fasta_numpy
 from robustness_io import atomic_json, atomic_tsv
 from robustness_metrics import average_precision, auroc
 
 
+def tomtom_runtime(tomtom):
+    executable, environment = meme_program(tomtom)
+    wrapper = Path(environment["MEME_LIBEXEC_DIR"]) / "tomtom_xml_to_html"
+    if not os.access(wrapper, os.X_OK):
+        raise FileNotFoundError(f"TOMTOM HTML wrapper is missing or not executable: {wrapper}")
+    return executable, environment
+
+
 def evaluate_motif(run, args, background, shared, protocol):
-    """Evaluate one fixed PWM; discovery is never rerun here."""
+    """Evaluate one PWM."""
     start = time.monotonic()
     xml = run["directory"] / "meme/meme.xml"
     identity = {**shared, "motif": str(xml.resolve()), "discovery_id": run["run_id"]}
@@ -45,7 +54,8 @@ def evaluate_motif(run, args, background, shared, protocol):
     atomic_json(temporary / "config.json", {**identity, "tomtom_command": recorded_command})
     try:
         with (temporary / "tomtom.log").open("x") as f:
-            subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, check=True, timeout=120)
+            subprocess.run(command, stdout=f, stderr=subprocess.STDOUT, check=True,
+                           timeout=120, env=args.tomtom_environment)
         matches = tomtom_rows(temporary / "tomtom/tomtom.tsv")
     except Exception:
         shutil.rmtree(temporary, ignore_errors=True)
@@ -72,7 +82,7 @@ def evaluate_motif(run, args, background, shared, protocol):
 
 
 def completed_evaluation(run, output, protocol):
-    """Load a prior cell only after checking its discovery and scoring contract."""
+    """Reuse a previous evaluation if its discovery and scoring settings match."""
     path = output / run["run_id"] / "result.json"
     if not path.exists():
         return None
@@ -88,45 +98,34 @@ def completed_evaluation(run, output, protocol):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    sources = p.add_mutually_exclusive_group(required=True)
-    sources.add_argument("--discoveries", type=Path)
-    sources.add_argument("--legacy-root", type=Path)
+    p.add_argument("--discoveries", type=Path, required=True)
     p.add_argument("--positives", type=Path, required=True)
     p.add_argument("--negatives", type=Path, required=True)
     p.add_argument("--background", type=Path, required=True)
     p.add_argument("--order", type=int, choices=range(6), default=2)
     p.add_argument("--pseudocount", type=float, default=0.5)
-    p.add_argument("--reference", type=Path, help="Override the cohort reference for an explicitly separate sensitivity analysis")
+    p.add_argument("--reference", type=Path, help="Reference motif to use instead of the cohort's")
     p.add_argument("--config", type=Path, default=Path(__file__).resolve().parents[1] / "config/design.json")
     p.add_argument("--tomtom", default="tomtom")
-    p.add_argument("--run-ids", nargs="+", help="Explicit subset for a bounded check; omitted evaluates the full supplied cohort")
     p.add_argument("--output", type=Path, required=True)
     args = p.parse_args()
     if not math.isfinite(args.pseudocount) or args.pseudocount < 0:
         p.error("pseudocount must be finite and nonnegative")
     background = parse_markov(args.background, args.order)
-    runs = list(legacy_runs(args.legacy_root) if args.legacy_root else discovery_runs(args.discoveries))
-    if args.run_ids:
-        runs = [r for r in runs if r["run_id"] in args.run_ids]
-        if {r["run_id"] for r in runs} != set(args.run_ids):
-            p.error("one or more requested discoveries were not found")
+    runs = list(discovery_runs(args.discoveries))
     if not runs:
         p.error("no completed discoveries found")
+    tomtom_executable, args.tomtom_environment = tomtom_runtime(args.tomtom)
+    args.tomtom = str(tomtom_executable)
     cohorts = {r["cohort"] for r in runs}
     if len(cohorts) != 1:
         p.error("evaluate exactly one cohort at a time")
     cohort = next(iter(cohorts))
     config = json.loads(args.config.read_text())
-    if cohort == "calu3-original":
-        target = dict(config["reliability"])
-        target.update(config["factors"]["CTCF"])
-        target["factor"] = "CTCF"
-    else:
-        _, target = cohort_settings(config, cohort)
+    _, target = cohort_settings(config, cohort)
     args.minimum_overlap = int(target["reference_minimum_overlap"])
     if args.reference is None:
-        filename = "CTCF_full.meme" if cohort == "calu3-original" else target["reference_file"]
-        args.reference = Path(__file__).resolve().parents[1] / "references" / filename
+        args.reference = Path(__file__).resolve().parents[1] / "references" / target["reference_file"]
     shared = {"order": args.order, "pseudocount": args.pseudocount, "minimum_overlap": args.minimum_overlap,
         "inputs": {name: str(path.resolve()) for name, path in
                     (("positives", args.positives), ("negatives", args.negatives),

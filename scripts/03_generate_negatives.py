@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Disjoint chromosome/length/GC-matched negatives, freezing train before test."""
+"""Genomic controls matched to each peak by chromosome, length and GC; training controls are drawn first."""
 import argparse
 import hashlib
 import json
@@ -48,7 +48,7 @@ def extract_sequences(bedtools, genome, records, temporary_root):
     return sequences
 
 
-def sample_negatives(args, config, positives, positive_gc, sizes, forbidden, allowed, temporary):
+def sample_negatives(args, config, positives, positive_gc, sizes, forbidden, temporary):
     design = config["negatives"]
     length, max_n = config["window_length_nt"], config["ambiguous_base_fraction_max"]
     rounds = args.max_rounds if args.max_rounds is not None else design["max_rounds"]
@@ -72,7 +72,7 @@ def sample_negatives(args, config, positives, positive_gc, sizes, forbidden, all
                     attempt = round_number * per_round + offset
                     start = deterministic_start(design["seed"], f"{key[0]}|negative={key[1]}", attempt, maximum)
                     region = Region(row["chrom"], start, start + length)
-                    if forbidden.overlaps(region) or selected.overlaps(region) or (allowed is not None and not allowed.contains(region)):
+                    if forbidden.overlaps(region) or selected.overlaps(region):
                         continue
                     identifier = f"{phase}_candidate_{len(candidates)}"
                     candidates.append((identifier, region))
@@ -101,39 +101,38 @@ def sample_negatives(args, config, positives, positive_gc, sizes, forbidden, all
             raise RuntimeError(
                 f"failed to match {len(unresolved)} {phase} negatives after {rounds} rounds "
                 f"with gc_tolerance={design['gc_tolerance']:.3f}; examples: {examples}. "
-                "Increase negatives.gc_tolerance explicitly and rerun stage 03."
+                "Raise negatives.gc_tolerance in the configuration and rerun stage 03."
             )
     return accepted, selection_order
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--split", type=Path, default=ROOT / "manifests/splits/ctcf_train_test.tsv")
-    p.add_argument("--genome", type=Path, default=ROOT / "genome/Homo_sapiens.GRCh38.dna.primary_assembly.fa")
-    p.add_argument("--chrom-sizes", type=Path, default=ROOT / "genome/GRCh38.chrom.sizes")
-    p.add_argument("--peaks", type=Path, default=ROOT / "results/preprocessing/peaks/ctcf_peaks.narrowPeak")
+    p.add_argument("--split", type=Path, required=True)
+    p.add_argument("--genome", type=Path, required=True)
+    p.add_argument("--chrom-sizes", type=Path, required=True)
+    p.add_argument("--peaks", type=Path, required=True)
     p.add_argument("--blacklist", type=Path, required=True)
-    p.add_argument("--mappability-bed", type=Path)
     p.add_argument("--config", type=Path, default=ROOT / "config/robustness.json")
-    p.add_argument("--cohort", help="Select the declared cohort-specific negative-matching limits")
-    p.add_argument("--max-rounds", type=int, help="Extend candidate budget without changing its deterministic stream")
-    p.add_argument("--output-dir", type=Path, default=ROOT / "manifests/negative_pairs")
-    p.add_argument("--fasta-dir", type=Path, default=ROOT / "results/robustness/datasets")
+    p.add_argument("--cohort", help="Cohort whose matching limits in robustness.json apply")
+    p.add_argument("--max-rounds", type=int, help="Maximum search rounds (the random stream does not change)")
+    p.add_argument("--output-dir", type=Path, required=True)
+    p.add_argument("--fasta-dir", type=Path, required=True)
     p.add_argument("--bedtools", default="bedtools")
     args = p.parse_args()
     config = json.loads(args.config.read_text())
     design = config["negatives"]
     if args.cohort:
-        declared = design.get("cohorts", {}).get(args.cohort)
-        if declared is None:
+        limits = design.get("cohorts", {}).get(args.cohort)
+        if limits is None:
             p.error(f"missing negative-matching settings for cohort: {args.cohort}")
-        design = dict(design, **declared)
+        design = dict(design, **limits)
         config = dict(config, negatives=design)
     length, max_n = config["window_length_nt"], config["ambiguous_base_fraction_max"]
     if length < 1 or not 0 <= max_n < 1 or not 0 <= design["gc_tolerance"] <= 1:
         p.error("invalid window or composition limits")
     if (design["train_per_positive"], design["test_per_positive"]) != (1, 10):
-        p.error("this evaluation design requires train 1:1 and test 1:10; changing prevalence needs a new protocol")
+        p.error("the design uses one control per training peak and ten per test peak")
     positives = read_tsv(args.split)
     if {r["split"] for r in positives} != {"train", "test"} or len({r["record_id"] for r in positives}) != len(positives):
         raise ValueError("split must contain unique IDs and nonempty train/test partitions")
@@ -152,9 +151,6 @@ def main():
             raise ValueError(f"no reference-compatible intervals: {path}")
         return values
     forbidden = IntervalIndex(regions + normalized(args.peaks) + normalized(args.blacklist))
-    allowed = IntervalIndex(normalized(args.mappability_bed)) if args.mappability_bed else None
-    if allowed is not None and any(not allowed.contains(r) for r in regions):
-        raise ValueError("positive windows are outside supplied mappability regions; rebuild a declared cohort")
     if args.output_dir.exists() or args.fasta_dir.exists():
         raise FileExistsError("use new manifest and FASTA output directories")
     with tempfile.TemporaryDirectory(prefix="ctcf-negatives-") as tmp:
@@ -163,7 +159,7 @@ def main():
         if any(len(s) != length or n_fraction(s) > max_n for s in sequences.values()):
             raise ValueError("positive sequences fail length/ambiguous-base filter")
         positive_gc = {i: gc_fraction(s) for i, s in sequences.items()}
-        accepted, selection_order = sample_negatives(args, config, positives, positive_gc, sizes, forbidden, allowed, temporary)
+        accepted, selection_order = sample_negatives(args, config, positives, positive_gc, sizes, forbidden, temporary)
     pairs, fastas = [], defaultdict(list)
     for row in sorted(positives, key=lambda r: (r["split"], r["record_id"])):
         phase, pos_id = row["split"], row["record_id"]
@@ -182,8 +178,6 @@ def main():
         path = args.fasta_dir / f"{phase}_{kind}.fa"
         atomic_write(path, lambda f, records=records: f.writelines(f">{i}\n{s}\n" for i, s in records))
     sources = [args.split, args.genome, args.chrom_sizes, args.peaks, args.blacklist, args.config]
-    if args.mappability_bed:
-        sources.append(args.mappability_bed)
     train_order = [index for index, (phase, _) in enumerate(selection_order) if phase == "train"]
     test_order = [index for index, (phase, _) in enumerate(selection_order) if phase == "test"]
     train_negative_regions = [accepted[row["record_id"], i][0] for row in positives if row["split"] == "train"
@@ -195,7 +189,7 @@ def main():
     summary = {"inputs": [str(path.resolve()) for path in sources], "normalization": normalization,
         "cohort": args.cohort,
         "seed": design["seed"], "window_length_nt": length, "gc_tolerance": design["gc_tolerance"], "max_ambiguous_fraction": max_n,
-        "mappability_limitation": args.mappability_bed is None, "negative_selection_order": ["train", "test"],
+        "negative_selection_order": ["train", "test"],
         "test_can_influence_training_negative_selection": (not train_order or not test_order or min(test_order) < max(train_order)),
         "cross_split_negative_overlaps": cross_overlaps,
         "maximum_rounds": args.max_rounds if args.max_rounds is not None else design["max_rounds"], "candidates_per_round": design["candidates_per_round"],

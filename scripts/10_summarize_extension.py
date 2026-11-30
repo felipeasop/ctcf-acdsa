@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Summarize extension evaluations without fitting a reliability classifier."""
+"""Summarize extension evaluations."""
 import argparse
 import csv
 import json

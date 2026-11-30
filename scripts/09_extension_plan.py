@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Create a separate plan for the fine-grid or motif-width extension.
+"""Write plans for the CTCF fine-grid and GABPA motif-width extensions (no MEME).
 
-This script never runs MEME. Fine-grid plans reuse the existing datasets and
-negative pairs, while width plans reuse an existing trajectory plan. Outputs
-are kept outside the primary protocol so the original results remain frozen.
+Fine-grid plans reuse the existing datasets and negative pairs; width plans reuse
+the existing GABPA trajectory plan. Outputs go to separate directories.
 """
 import argparse
 import json
@@ -72,7 +71,8 @@ def make_width_plan(args):
     if any(width < 4 for width in args.widths):
         raise SystemExit("motif widths must be at least four")
     source = json.loads(args.source_plan.read_text())
-    tasks = [{**task, "width": width, "role": "width_sensitivity"}
+    tasks = [{**task, "input": source_input(args.source_plan, task),
+              "width": width, "role": "width_sensitivity"}
              for width in args.widths for task in source["tasks"]
              if task["signal_percent"] in args.levels and task["sample"] <= args.samples]
     if not tasks:
@@ -82,6 +82,11 @@ def make_width_plan(args):
         "source_plan": str(args.source_plan.resolve()), "widths": args.widths, "levels": args.levels,
         "tasks": tasks})
     print(json.dumps({"tasks": len(tasks), "output": str(args.output)}))
+
+
+def source_input(source_plan, task):
+    """Find a trajectory FASTA next to its source plan (the workspace was moved)."""
+    return str(source_plan.resolve().parent / task["trajectory"] / Path(task["input"]).name)
 
 
 if __name__ == "__main__":

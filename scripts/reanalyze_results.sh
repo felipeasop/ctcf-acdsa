@@ -14,4 +14,4 @@ bash "$SCRIPT_DIR/00_preflight.sh" --analysis-only
     --gabpa-diagnostics "$ROOT/results/gabpa_diagnostics.json" \
     --output "$ROOT/results/final_analysis.json"
 "$PYTHON" "$SCRIPT_DIR/12_record_provenance.py"
-printf 'Repository statistical results reproduced without discovery reruns.\n'
+printf 'Statistics recomputed from results/final_analysis_pairs.tsv.\n'

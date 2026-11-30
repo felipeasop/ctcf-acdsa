@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Discover motifs only. Plans are inspected by default; --execute starts MEME."""
-# Convert each plan cell into an isolated MEME run. Without --execute this only
-# inspects the plan; completed runs are reused after identity validation.
+"""Run MEME for every cell of a plan.
+
+Without --execute the plan is only checked and counted. Completed runs are reused
+after their identity is checked against the plan.
+"""
 import argparse
+import hashlib
 import json
 import os
 import shutil
@@ -14,8 +17,14 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from meme_suite import meme_program
 from motif_scoring import parse_markov, parse_meme_xml
 from robustness_io import atomic_json
+
+
+def tail(path, limit=16_384):
+    """Last bytes of a log, for the failure record."""
+    return path.read_bytes()[-limit:].decode(errors="replace") if path.is_file() else ""
 
 
 def task_identity(task):
@@ -25,15 +34,16 @@ def task_identity(task):
             f"_repeat_{task['meme_repeat']:02d}_signal_{task['signal_percent']:g}_{task['model']}{width}")
 
 
-def discover(task, args, version):
-    # IDs include block, input, repeat, and level so paired model runs cannot
-    # collide in the output directory.
+def discover(task, args, version, meme_executable, meme_environment):
+    # Block, input, repeat and level are all in the ID, so paired runs get distinct directories.
     run_id = task_identity(task)
     directory = args.output / run_id
-    temporary = Path(tempfile.mkdtemp(prefix=f"{run_id}.", dir=args.output / ".partial"))
-    command = [args.meme, task["input"], "-dna", "-revcomp", "-mod", task["model"],
-        # -revcomp searches both strands; -w fixes width; -nmotifs limits to one
-        # candidate. -searchsize 0 disables internal subsampling by that option.
+    # MEME fails on long -oc paths, so it runs in a short staging directory on the
+    # same filesystem and is renamed to the readable ID afterwards.
+    staging_id = hashlib.sha256(run_id.encode()).hexdigest()[:12]
+    temporary = Path(tempfile.mkdtemp(prefix=f"{staging_id}.", dir=args.output / ".partial"))
+    command = [str(meme_executable), task["input"], "-dna", "-revcomp", "-mod", task["model"],
+        # Both strands, fixed width, one motif, no internal subsampling.
         "-nmotifs", "1", "-w", str(task["width"]), "-searchsize", str(task["searchsize"]),
         "-seed", str(task["meme_seed"]), "-p", str(task["threads"]), "-nostatus",
         "-bfile", str(args.background.resolve()), "-markov_order", str(task["markov_order"]), "-oc", str(temporary / "meme")]
@@ -42,9 +52,10 @@ def discover(task, args, version):
         "discovery_background": str(args.background.resolve())})
     start = time.monotonic()
     try:
-        # The timeout applies to this process, not to the complete plan.
+        # Timeout per MEME run.
         with (temporary / "stdout.log").open("x") as out, (temporary / "stderr.log").open("x") as err:
-            subprocess.run(command, stdout=out, stderr=err, check=True, timeout=args.timeout)
+            subprocess.run(command, stdout=out, stderr=err, check=True,
+                           timeout=args.timeout, env=meme_environment)
         motif = parse_meme_xml(temporary / "meme/meme.xml")
         if (motif.width, motif.meme_seed, motif.primary_count) != (task["width"], task["meme_seed"], task["sample_size"]):
             raise ValueError("MEME result does not match planned width, seed or sample size")
@@ -56,16 +67,25 @@ def discover(task, args, version):
         os.replace(temporary, directory)
         return {"run_id": run_id, "status": "complete"}
     except Exception as exc:
-        # A missing complete result is a technical failure, never a biological label.
+        # A run without a complete result is recorded as a technical failure.
         failure = args.output / "failures" / f"{run_id}.{time.time_ns()}.json"
-        atomic_json(failure, {"run_id": run_id, "task": task, "error": str(exc),
-                              "runtime_seconds": time.monotonic() - start})
+        atomic_json(failure, {
+            "run_id": run_id,
+            "task": task,
+            "error": str(exc),
+            "exception_type": type(exc).__name__,
+            "returncode": getattr(exc, "returncode", None),
+            "runtime_seconds": time.monotonic() - start,
+            "stderr_tail": tail(temporary / "stderr.log"),
+            "stdout_tail": tail(temporary / "stdout.log"),
+            "meme_text_tail": tail(temporary / "meme" / "meme.txt"),
+        })
         shutil.rmtree(temporary, ignore_errors=True)
         raise
 
 
 def completed(task, output):
-    """Accept reuse only when identity, XML and MEME metadata are consistent."""
+    """Reuse a run only if its identity, XML and MEME metadata agree with the plan."""
     run_id = task_identity(task)
     directory = output / run_id
     result_path = directory / "result.json"
@@ -92,25 +112,19 @@ def main():
     p.add_argument("--execute", action="store_true")
     p.add_argument("--samples", type=int, nargs="+", help="Restrict the supplied plan without resampling inputs")
     p.add_argument("--levels", type=float, nargs="+")
-    p.add_argument("--meme-seeds", type=int, nargs="+", help="Replace only MEME seeds; repeat IDs start at one")
     args = p.parse_args()
     tasks = json.loads(args.plan.read_text())["tasks"]
     if args.samples:
         tasks = [t for t in tasks if t["sample"] in args.samples]
     if args.levels:
         tasks = [t for t in tasks if t["signal_percent"] in args.levels]
-    if args.meme_seeds:
-        # Optional MEME-seed audit; this is not the input-resampling control.
-        if len(set(args.meme_seeds)) != len(args.meme_seeds):
-            p.error("duplicate MEME seeds")
-        tasks = [dict(t, meme_seed=seed, meme_repeat=i) for t in tasks for i, seed in enumerate(args.meme_seeds, 1)]
     if not tasks or args.jobs < 1 or args.timeout < 1:
         p.error("nonempty plan, positive jobs and timeout required")
     if len({t["cohort"] for t in tasks}) != 1:
         p.error("use one cohort per execution directory")
     identities = [task_identity(t) for t in tasks]
     if len(set(identities)) != len(identities):
-        p.error("duplicate discovery cells; restrict seed overrides to baseline tasks")
+        p.error("duplicate discovery cells")
     for task in tasks:
         if task["model"] not in ("oops", "zoops") or not 0 <= task["signal_percent"] <= 100:
             p.error("invalid occurrence model or signal percentage")
@@ -123,7 +137,10 @@ def main():
     print(json.dumps({"tasks": len(tasks), "jobs": args.jobs, "execute": args.execute}))
     if not args.execute:
         return
-    version = subprocess.run([args.meme, "-version"], check=True, capture_output=True, text=True, timeout=10).stdout.strip()
+    meme_executable, meme_environment = meme_program(args.meme)
+    version = subprocess.run([meme_executable, "-version"], check=True,
+                             capture_output=True, text=True, timeout=10,
+                             env=meme_environment).stdout.strip()
     args.output.mkdir(parents=True, exist_ok=True)
     (args.output / ".partial").mkdir(exist_ok=True)
     saved_plan = {"tasks": tasks, "meme_version": version,
@@ -138,13 +155,13 @@ def main():
     pending = [task for task in tasks if task not in reused]
     print(json.dumps({"total": len(tasks), "reused": len(reused), "pending": len(pending)}))
     executor = ThreadPoolExecutor(max_workers=args.jobs)
-    # Python threads coordinate external subprocesses. jobs * threads per MEME
-    # approximates process-level parallelism; memory also limits this choice.
+    # Threads only wait on MEME subprocesses; --jobs is the number of concurrent runs.
     try:
-        results = list(executor.map(lambda task: discover(task, args, version), pending))
+        results = list(executor.map(
+            lambda task: discover(task, args, version, meme_executable, meme_environment),
+            pending))
     finally:
         executor.shutdown(wait=True, cancel_futures=True)
-    # Each completed record retains its own cohort and trajectory identity.
     print(json.dumps({"reused": len(reused), "completed_now": len(results)}, indent=2))
 
 

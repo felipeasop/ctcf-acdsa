@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Estimate a declared Markov background from training negatives only."""
+"""Markov background estimated from the training controls only."""
 import argparse
 import json
 import subprocess
@@ -15,13 +15,13 @@ from robustness_io import atomic_json, atomic_write
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--train-negatives", type=Path, default=ROOT / "results/robustness/datasets/train_negatives.fa")
+    p.add_argument("--train-negatives", type=Path, required=True)
     p.add_argument("--test-negatives", type=Path)
     p.add_argument("--config", type=Path, default=ROOT / "config/robustness.json")
     p.add_argument("--order", type=int, choices=range(6))
-    p.add_argument("--output", type=Path, default=ROOT / "results/robustness/background/train_negatives_markov2.txt")
-    p.add_argument("--uniform-output", type=Path, default=ROOT / "results/robustness/background/uniform_order0.txt")
-    p.add_argument("--summary", type=Path, default=ROOT / "manifests/inputs/train_negatives_markov2.json")
+    p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--uniform-output", type=Path, required=True)
+    p.add_argument("--summary", type=Path, required=True)
     p.add_argument("--executable", default="fasta-get-markov")
     p.add_argument("--meme", default="meme")
     args = p.parse_args()

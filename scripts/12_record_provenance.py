@@ -51,18 +51,18 @@ def main():
     required = [
         repo / "environment.yml",
         repo / "conda-linux-64.lock",
+        repo / "environment-figures.yml",
+        repo / "conda-figures-linux-64.lock",
         repo / "config/design.json",
         repo / "config/robustness.json",
-        repo / "manifests/inputs/external_peak_sets.tsv",
-        repo / "references/CTCF_full.meme",
-        repo / "references/GABPA_MA0062.4.meme",
-        repo / "references/hg38-blacklist.v2.bed",
         args.analysis.resolve(),
         repo / "results/final_analysis_pairs.tsv",
         repo / "results/gabpa_diagnostics.json",
     ]
-    required.extend(sorted((repo / "scripts").glob("[0-9][0-9]_*.py")))
-    required.extend(sorted((repo / "scripts").glob("*.sh")))
+    for pattern in ("docs/*_PROTOCOL.md", "manifests/*.tsv", "references/*", "results/*.json", "results/*.tsv",
+                    "scripts/[0-9][0-9]_*.py", "scripts/*.sh", "scripts/lib/*"):
+        required.extend(path for path in sorted(repo.glob(pattern)) if path.is_file())
+    required = [path for path in required if path.resolve() != args.output.resolve()]
     missing = [str(path) for path in required if not path.is_file()]
     if missing:
         raise SystemExit("missing provenance inputs: " + ", ".join(missing))

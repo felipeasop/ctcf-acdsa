@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Download or validate the GRCh38 reference and frozen ENCODE peak sets.
+# Download or validate the GRCh38 reference and the ENCODE peak sets of a manifest.
 set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 REPO_DIR=$(cd "$SCRIPT_DIR/.." && pwd)
 source "$SCRIPT_DIR/lib/common.sh"
-manifest=${1:-$REPO_DIR/manifests/inputs/external_peak_sets.tsv}
+manifest=${1:-$REPO_DIR/manifests/external_peak_sets.tsv}
 output=${2:-$REPO_DIR/data/raw/peaks}
 reference=${3:-${CTCF_GENOME_DIR:-${CTCF_WORK:-$REPO_DIR/work/main}/reference}}
 require_commands wget md5sum gzip cmp samtools

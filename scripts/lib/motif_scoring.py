@@ -17,8 +17,7 @@ BASES = "ACGT"
 
 @dataclass(frozen=True)
 class MemeMotif:
-    # Immutable motif container. The E-value string and -log10(E) preserve
-    # information that a floating-point value may round to zero.
+    # The E-value is kept as text and as -log10(E), since tiny values underflow as floats.
     matrix: tuple[tuple[float, float, float, float], ...]
     sites: float
     e_value: float

@@ -1,20 +1,13 @@
-# Runtime workspace and downloaded data
-/work/
+# Runtime workspace (symlink to the external workspace) and downloaded data
+/work
 /data/
-/reference/
-/logs/
-/tmp/
 
-# Local environments and editor state
-/.micromamba/
-/.venv/
-/.env
+# Working documents stay private; only the two protocols are published
+/docs/*
+!/docs/CONFIRMATORY_PROTOCOL.md
+!/docs/REVISION_EXTENSION_PROTOCOL.md
 
-# Python and interrupted atomic writes
-**/__pycache__/
-**/*.py[cod]
-**/*.part
-**/*.tmp
-
-# Local execution logs
-*.log
+# Python caches and interrupted atomic writes
+__pycache__/
+*.py[cod]
+*.part

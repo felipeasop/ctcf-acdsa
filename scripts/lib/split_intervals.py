@@ -1,8 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic, overlap-safe train/test splitting for genomic intervals."""
-# Stage-08 library: split window groups rather than sampling individual rows.
-# Windows sharing bases remain on the same side of the split.
-# This does not prevent homology between distant regions or sharing across cells.
+"""Train/test split for stage 02; overlapping windows stay on the same side."""
 
 from __future__ import annotations
 
@@ -18,7 +15,6 @@ from robustness_io import atomic_json, atomic_tsv
 
 @dataclass(frozen=True)
 class Interval:
-    # Preserve ID, source, and score so each window can be traced in the final manifest.
     record_id: str
     peak_id: str
     chrom: str
@@ -30,7 +26,7 @@ class Interval:
 
 @dataclass(frozen=True)
 class OverlapGroup:
-    # Connected component: A overlaps B and B overlaps C, so all share one group.
+    # Transitive overlaps (A-B, B-C) form one group.
     group_id: str
     chrom: str
     intervals: tuple[Interval, ...]
@@ -38,7 +34,7 @@ class OverlapGroup:
 
 
 def read_bed(path: Path) -> list[Interval]:
-    # Read the window BED produced by stage 08; field 5 contains the selected score.
+    # Window BED from stage 02; field 5 is the peak score.
     intervals: list[Interval] = []
     with path.open(encoding="utf-8") as handle:
         for line_number, raw_line in enumerate(handle, start=1):
@@ -73,7 +69,6 @@ def read_bed(path: Path) -> list[Interval]:
 
 
 def _group_id(intervals: list[Interval]) -> str:
-    # Deterministic coordinate identifier; it does not certify file integrity.
     payload = "\n".join(
         f"{item.chrom}\t{item.start}\t{item.end}\t{item.record_id}"
         for item in intervals
@@ -82,8 +77,7 @@ def _group_id(intervals: list[Interval]) -> str:
 
 
 def group_overlaps(intervals: list[Interval]) -> list[OverlapGroup]:
-    # The ordered scan keeps the group's largest end, capturing transitive overlap.
-    # The internal finish function materializes a group when the chain ends.
+    # Sorted scan; a group ends when the next window starts after its largest end.
     ordered = sorted(
         intervals, key=lambda item: (item.chrom, item.start, item.end, item.record_id)
     )
@@ -117,8 +111,7 @@ def group_overlaps(intervals: list[Interval]) -> list[OverlapGroup]:
 
 
 def _score_bins(groups: list[OverlapGroup], bins: int) -> dict[str, int]:
-    # Score-ranked strata keep peak-confidence distributions similar across
-    # partitions. They do not use motifs or MEME results.
+    # Score strata keep the peak-score distribution similar in train and test.
     if bins < 1:
         raise ValueError("score_bins must be at least 1")
     ordered = sorted(groups, key=lambda group: (group.score, group.group_id))
@@ -131,8 +124,8 @@ def _score_bins(groups: list[OverlapGroup], bins: int) -> dict[str, int]:
 def assign_groups(
     groups: list[OverlapGroup], test_fraction: float, seed: int, score_bins: int
 ) -> dict[str, str]:
-    # Allocate the requested test fraction of GROUPS by chromosome/stratum. Since
-    # groups have different sizes, the window fraction will not be exactly 20%.
+    # The test fraction is applied to groups per chromosome and stratum, so the
+    # window fraction is close to, not exactly, 20%.
     if not 0.0 < test_fraction < 1.0:
         raise ValueError("test_fraction must be strictly between 0 and 1")
     if len(groups) < 2:
@@ -155,8 +148,7 @@ def assign_groups(
         remainders.append((exact - allocation[key], key))
 
     remaining = target - sum(allocation.values())
-    # Distribute rounding remainders among the largest fractional parts without
-    # groups than the requested total. Hash-plus-seed ranking is reproducible.
+    # Rounding remainders go to the largest fractional parts; ties are broken by a seeded hash.
     for _, key in sorted(remainders, key=lambda item: (-item[0], item[1]))[:remaining]:
         allocation[key] += 1
 
@@ -176,8 +168,7 @@ def assign_groups(
 def validate_no_cross_split_overlap(
     groups: list[OverlapGroup], assignments: dict[str, str]
 ) -> None:
-    # Validity check: sharing bases between
-    # train and test would inflate evaluation on held-out sequences.
+    # No base may be shared between train and test.
     train = IntervalIndex([
         Region(item.chrom, item.start, item.end)
         for group in groups if assignments[group.group_id] == "train"
@@ -198,8 +189,6 @@ def write_split(
     seed: int,
     score_bins: int,
 ) -> dict[str, object]:
-    # Public function: read -> group -> split -> validate -> save the manifest
-    # and counts. No discovery tool is called here.
     intervals = read_bed(source)
     groups = group_overlaps(intervals)
     assignments = assign_groups(groups, test_fraction, seed, score_bins)

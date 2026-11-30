@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+prefix=${MEME_PREFIX:?MEME_PREFIX is not set}
+data_dir=${MEME_DATA_DIR:?MEME_DATA_DIR is not set}
+version_dir=${data_dir##*/}
+export PERL5LIB="$prefix/lib/$version_dir/perl${PERL5LIB:+:$PERL5LIB}"
+exec "$prefix/bin/perl" "$prefix/libexec/$version_dir/tomtom_xml_to_html" "$@"

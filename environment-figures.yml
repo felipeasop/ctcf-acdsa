@@ -1,0 +1,10 @@
+# Figure environment (scripts/17_figure1.py). Analysis and MEME use environment.yml.
+# Exact package set: conda-figures-linux-64.lock (micromamba env export --explicit).
+name: acdsa-fig
+channels:
+  - conda-forge
+dependencies:
+  - python=3.13.14
+  - numpy=2.5.2
+  - scikit-learn=1.9.0
+  - matplotlib-base=3.11.2

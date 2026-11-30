@@ -1,0 +1,3 @@
+cohort	experiment	biosample	biological_replicates	peak_accession	peak_type	md5	url
+ctcf-k562-encsr000ako	ENCSR000AKO	K562	2	ENCFF519CXF	ENCODE preferred-default optimal IDR thresholded peaks, GRCh38	7828af6ccfcb579226ce54757b98f05b	https://www.encodeproject.org/files/ENCFF519CXF/@@download/ENCFF519CXF.bed.gz
+ctcf-gm12878-encsr000dkv	ENCSR000DKV	GM12878	3	ENCFF827JRI	ENCODE preferred-default IDR thresholded peaks, GRCh38	a63064a7119b92f71eaef6bf7d3761fb	https://www.encodeproject.org/files/ENCFF827JRI/@@download/ENCFF827JRI.bed.gz
